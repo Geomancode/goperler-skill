@@ -1,0 +1,32 @@
+# Output reference
+
+| File | Purpose |
+|---|---|
+| `pattern.png` | Exact-size RGBA cell pattern; authoritative raster geometry. |
+| `preview.png` | Enlarged nearest-neighbor pattern preview. |
+| `preview-on-grid.png` | Pattern over checkerboard; distinguishes white beads from empty cells. |
+| `distance-preview.png` | Small normal-viewing-distance recognition check. |
+| `face-detail.png` | Enlarged face inspection image. |
+| `fitted-subject.png` | Designed subject fitted to the target grid before palette mapping. |
+| `semantic-design.png` | Visualized body, head, face, and focus regions. |
+| `semantic-weight.png` | Cell-level information-priority heat map. |
+| `grid.png` | Numbered construction chart with MARD legend. |
+| `grid.csv` | Row/column MARD code matrix; empty cell means no bead. |
+| `color-counts.csv` | Required count, reserve, and purchase quantity per code. |
+| `pattern.json` | Grid, palette references, boxes, mode, and feature anchors. |
+| `summary.json` | Validation results and project statistics. |
+
+## Source of truth
+
+For construction, use `grid.png`, `grid.csv`, `color-counts.csv`, and `pattern.png`. A generated craft photograph is presentation imagery and must never be used to infer cell counts.
+
+## Required checks
+
+- `summary.json.ok` is `true`.
+- Grid dimensions equal the requested board.
+- Used colors do not exceed the requested limit.
+- Sum of color counts equals the occupied-cell count.
+- All codes exist in the selected palette.
+- White subject cells remain opaque.
+- Human visual review approves `distance-preview.png` and `preview-on-grid.png`.
+

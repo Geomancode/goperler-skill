@@ -1,0 +1,131 @@
+# MARD Photo-to-Bead Pattern Skill
+
+一个面向 Codex 的照片转拼豆 Skill：先进行主体提取与像素级艺术设计，再生成可直接施工的 **52×52** 或 **78×78** MARD 拼豆图纸。
+
+它不是把整张照片均匀马赛克化。人物会优先保护身份、姿态、发型、服装和关键配件，并将五官重新设计为在有限网格上依然清晰、美观的动漫 Q 版像素结构。
+
+> MARD 是第三方品牌与色号体系。本项目与 MARD 无隶属或背书关系。内置 HEX 仅为屏幕近似值，实物请以实体色卡和实际批次为准。
+
+## 主要能力
+
+- 52×52：默认不超过 20 色；明确要求时最多 30 色。
+- 78×78：明确要求时最多 40 色。
+- 使用完整 MARD 291 屏幕参考色表进行 CIEDE2000 色差匹配。
+- 支持透明主体、外部蒙版、自动去除伪棋盘格背景。
+- 人物采用信息分级：脸部与身份锚点优先，姿态和配件其次，低价值背景与纹理最后。
+- 白色衣物与白色主体区域会被保留为真实白豆，不会与透明背景混淆。
+- 输出逐格色号施工图、CSV、色数统计、购豆预留量、预览图和机器可读 JSON。
+- 可选生成“真实手持拼豆成品照”风格的合成展示图；施工仍以确定性图纸为准。
+
+## 人像设计规则
+
+- 默认使用 `portrait-cartoon`：先获得经过审美设计的透明 Q 版母图，再确定性映射到拼豆网格。
+- 头部适度放大，半身人物的头/发区域通常占已用网格约 45%–58%，但必须保留肩、躯干、手势、服装和关键物件。
+- 五官不是从照片机械缩小，而是在网格上重新组织为清晰的眼、眉、鼻、嘴结构。
+- 52×52 每只眼睛只放置 **1 颗同向、同行的瞳孔左下高光豆**，禁止向鼻侧镜像，避免斗鸡眼和白色竖条。
+- 78×78 每只眼睛使用瞳孔内部的紧凑 2×2 白色高光组。
+- 不允许随机肤色噪点、连续渐变、厚重黑框、错位眼睛或缺失的白色衣物区域。
+
+完整运行规范见 [SKILL.md](SKILL.md)，设计原则见 [docs/DESIGN_RULES.md](docs/DESIGN_RULES.md)。
+
+## 仓库结构
+
+```text
+.
+├── SKILL.md                         Codex Skill 主指令
+├── agents/openai.yaml              UI 名称与默认提示
+├── scripts/
+│   ├── make_bead_pattern.py        确定性图纸生成器
+│   └── remove_fake_checkerboard.py 伪棋盘格转真透明
+├── references/
+│   ├── mard-291-screen-reference.csv
+│   ├── palette-provenance.md
+│   └── craft-photo-rendering.md
+├── docs/                            GitHub 使用文档
+├── examples/                        命令示例
+└── tests/test_smoke.py              基础端到端测试
+```
+
+## 安装
+
+需要 Python 3.10+。
+
+```powershell
+git clone https://github.com/Geomancode/mard-photo-to-bead-pattern-skill.git
+cd mard-photo-to-bead-pattern-skill
+python -m pip install -r requirements.txt
+```
+
+作为个人 Codex Skill 安装时，将整个仓库放到：
+
+```text
+%USERPROFILE%\.codex\skills\make-52x52-bead-pattern
+```
+
+详细步骤见 [docs/INSTALLATION.md](docs/INSTALLATION.md)。
+
+## 快速使用
+
+```powershell
+python scripts/make_bead_pattern.py input.png output-pattern `
+  --grid-size 52 `
+  --subject-mode cutout `
+  --design-mode semantic `
+  --max-colors 20 `
+  --require-white-beads
+```
+
+经过 Q 版设计的透明人物母图：
+
+```powershell
+python scripts/make_bead_pattern.py q-master.png output-52 `
+  --grid-size 52 `
+  --subject-mode cutout `
+  --design-mode portrait-cartoon `
+  --face-box X,Y,W,H `
+  --focus-box X,Y,W,H `
+  --focus-weight 8 `
+  --max-colors 30 `
+  --exact-colors `
+  --require-white-beads
+```
+
+更多示例见 [examples/README.md](examples/README.md) 与 [docs/USAGE.md](docs/USAGE.md)。
+
+## 输出
+
+每次成功转换会生成：
+
+- `grid.png`：带坐标和 MARD 图例的施工图。
+- `grid.csv`：每一格的 MARD 色号。
+- `color-counts.csv`：所需颗数、预留量和建议购买量。
+- `pattern.png`：精确 52×52 或 78×78 RGBA 图案。
+- `preview-on-grid.png`：区分白豆与空格的棋盘预览。
+- `distance-preview.png`：正常观看距离的识别测试。
+- `summary.json`：验证结果、色数、豆数、五官锚点和色卡来源。
+
+完整字段说明见 [docs/OUTPUTS.md](docs/OUTPUTS.md)。
+
+## 验证
+
+```powershell
+python -m py_compile scripts/make_bead_pattern.py scripts/remove_fake_checkerboard.py
+python tests/test_smoke.py
+```
+
+只有 `summary.json` 中 `ok: true` 且人工检查正常距离预览仍然美观时，图纸才算通过。
+
+## 隐私
+
+- 仓库不包含用户照片、生成的人像母图或个人施工成品。
+- 不应把过去用户的照片当作后续用户的风格参考。
+- 推荐在本地处理照片，并仅提交代码、规则和非个人数据。
+
+## 许可证
+
+原创代码与文档采用 MIT License。MARD 名称、色号体系以及第三方色表数据不因本许可证而获得额外授权，详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 与 [docs/PALETTE_AND_LICENSES.md](docs/PALETTE_AND_LICENSES.md)。
+
+## English summary
+
+This Codex skill art-directs a photograph into a readable Q-style pixel character and exports a validated 52×52 or 78×78 fuse-bead construction pattern using a MARD 291 screen-reference palette. It prioritizes identity, pose, facial clarity, white-bead preservation, exact cell counts, and buildable outputs instead of applying uniform photo mosaic reduction.
+

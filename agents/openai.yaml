@@ -1,0 +1,4 @@
+interface:
+  display_name: "设计52或78格MARD动漫Q版拼豆图"
+  short_description: "将照片重构为动漫Q版并输出52×52或78×78施工图"
+  default_prompt: "Use $make-52x52-bead-pattern to redesign my photo as a polished anime-Q character and produce a validated 52x52 or 78x78 MARD fuse-bead construction pattern."
