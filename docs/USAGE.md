@@ -33,7 +33,8 @@ When both supported sizes are requested, repeat deterministic generation once fo
 | `--subject-mode cutout|keep` | Use transparent subject only or keep the rectangular image. |
 | `--mask PATH` | External white-subject/black-background mask. |
 | `--face-box X,Y,W,H` | Face box in original-source coordinates. |
-| `--portrait-view front|profile-left|profile-right` | Face direction. Profile modes validate only the anatomically visible eye. |
+| `--portrait-view front|profile-left|profile-right|back` | Viewing direction. Front validates two eyes, profiles one visible eye, and back validates no face. |
+| `--head-box X,Y,W,H` | Optional crown/head-hair anchor for a back view. |
 | `--focus-box X,Y,W,H` | Protected accessory or gesture box; repeatable. |
 | `--focus-weight N` | Priority of protected regions, usually 5–8. |
 | `--accent-color #RRGGBB` | Protect an iconic color. |
@@ -73,9 +74,11 @@ python scripts/make_bead_pattern.py q-master.png output-78-portrait `
 
 For a true left-facing profile, replace `--portrait-view front` with `--portrait-view profile-left`; use `profile-right` for its mirror. Profile mode uses one visible-eye catchlight and does not invent a second frontal eye.
 
+For a pure back view use `--portrait-view back`, omit `--face-box`, and optionally provide `--head-box`. Back mode protects the crown/hair silhouette, shoulder line, clothing back, pose, and signature objects without inventing facial features.
+
 ## Multi-size effect images
 
-Every completed size directory contains `effect-preview.png`, rendered from that directory's exact construction grid. After generating both sizes, create the labelled comparison:
+Every validated directory first receives deterministic `bead-layout-preview.png`. Then generate a separate synthetic handheld finished-craft `effect-preview.png` from that size's exact pattern, following `references/craft-photo-rendering.md`. After both effects exist, create the labelled comparison:
 
 ```powershell
 python scripts/make_size_comparison.py output-52-portrait output-78-portrait size-comparison.png
@@ -87,7 +90,7 @@ Deliver all three visual files:
 - `output-78-portrait/effect-preview.png`
 - `size-comparison.png`
 
-If photographed craft mockups are requested, generate a separate mockup from each validated size instead of rescaling one image.
+The two effects must be separate image-generation calls. Never rescale one mockup to represent the other board size.
 
 ## Fake checkerboard cleanup
 

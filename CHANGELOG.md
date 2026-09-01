@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0 - 2026-09-01
+
+- Redefined `effect-preview.png` as the required synthetic handheld finished-craft presentation requested by the user.
+- Renamed the deterministic circular-bead engineering render to `bead-layout-preview.png`.
+- Added `--portrait-view back` and optional `--head-box` with no-face validation for pure rear views.
+- Kept separate front paired-eye and left/right profile single-visible-eye validation.
+- Required independent finished-craft effect generation for 52×52 and 78×78 instead of resizing one mockup.
+
 ## 1.2.0 - 2026-09-01
 
 - Added `--portrait-view front|profile-left|profile-right`.

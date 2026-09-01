@@ -71,11 +71,12 @@ def parse_args() -> argparse.Namespace:
         help="Flat, semantic, pose-preserving portrait, photo-to-chibi composition, or pre-art-directed cartoon portrait",
     )
     parser.add_argument("--face-box", type=parse_box, help="Source-image face box: x,y,width,height")
+    parser.add_argument("--head-box", type=parse_box, help="Source-image head/hair box, required only when back-view auto-detection is unsuitable")
     parser.add_argument(
         "--portrait-view",
-        choices=("front", "profile-left", "profile-right"),
+        choices=("front", "profile-left", "profile-right", "back"),
         default="front",
-        help="Facial view for portrait validation and catchlights; profile-left/right preserves one visible eye",
+        help="Portrait direction: front validates two eyes, profiles one visible eye, and back validates no face",
     )
     parser.add_argument(
         "--focus-box",
@@ -350,6 +351,31 @@ def detect_face_box(image: Image.Image) -> tuple[tuple[int, int, int, int], str]
     x = round(center_x - face_width / 2)
     y = round(top + subject_height * 0.035)
     return clip_box((x, y, round(face_width), round(face_height)), image.size), "subject-top-heuristic"
+
+
+def detect_back_head_box(image: Image.Image) -> tuple[tuple[int, int, int, int], str]:
+    """Estimate the crown/head-hair anchor for a pure back-view cutout."""
+    alpha = np.asarray(image.getchannel("A"), dtype=np.uint8)
+    occupied = alpha > 32
+    ys, xs = np.where(occupied)
+    if not len(xs):
+        raise ValueError("Cannot detect a back-view head in an empty cutout")
+    left, top = int(xs.min()), int(ys.min())
+    right, bottom = int(xs.max() + 1), int(ys.max() + 1)
+    subject_width, subject_height = right - left, bottom - top
+    upper_bottom = min(bottom, top + max(2, round(subject_height * 0.28)))
+    upper = occupied[top:upper_bottom, left:right]
+    _, upper_x = np.where(upper)
+    center_x = left + (float(np.median(upper_x)) if len(upper_x) else subject_width / 2)
+    head_width = max(16, round(subject_width * 0.58))
+    head_height = max(16, round(subject_height * 0.34))
+    return (
+        clip_box(
+            (round(center_x - head_width / 2), top, head_width, head_height),
+            image.size,
+        ),
+        "subject-top-back-heuristic",
+    )
 
 
 def map_box_to_grid(
@@ -1260,7 +1286,7 @@ def draw_centered(draw: ImageDraw.ImageDraw, xy: tuple[int, int], text: str, fon
     draw.text((xy[0] - width / 2, xy[1] - height / 2), text, font=font, fill=fill)
 
 
-def make_effect_preview(
+def make_bead_layout_preview(
     code_grid: list[list[str | None]],
     palette_by_code: dict[str, dict],
     counts: Counter,
@@ -1437,7 +1463,7 @@ def write_outputs(
     checker_preview = Image.fromarray(checker, mode="RGB")
     checker_preview.paste(pattern.convert("RGB"), mask=pattern.getchannel("A"))
     checker_preview.resize((preview_size, preview_size), RESAMPLING.NEAREST).save(output / "preview-on-grid.png")
-    make_effect_preview(code_grid, palette_by_code, counts).save(output / "effect-preview.png")
+    make_bead_layout_preview(code_grid, palette_by_code, counts).save(output / "bead-layout-preview.png")
     face_box = layout.get("target_face_box")
     if face_box:
         face_x, face_y, face_width, face_height = face_box
@@ -1537,6 +1563,7 @@ def write_outputs(
             "head_to_body_scale_ratio": layout.get("head_to_body_scale_ratio"),
             "head_to_body_height_ratio": layout.get("head_to_body_height_ratio"),
             "source_face_box": args.face_box,
+            "source_head_box": args.head_box,
             "target_face_box": layout.get("target_face_box"),
             "target_head_box": layout.get("target_head_box"),
             "target_body_box": layout.get("target_body_box"),
@@ -1601,12 +1628,14 @@ def write_outputs(
     focus_cell_counts = [int((box_mask(box) & occupied).sum()) for box in target_focus_boxes]
     scale_ratio = float(layout.get("head_to_body_scale_ratio") or 1.0)
     height_ratio = float(layout.get("head_to_body_height_ratio") or scale_ratio)
-    portrait_face_mode = args.design_mode in ("portrait-pose", "portrait-q", "portrait-cartoon")
-    scripted_face_mode = args.design_mode in ("portrait-pose", "portrait-q")
-    chibi_face_mode = args.design_mode == "portrait-q"
-    art_directed_face_mode = args.design_mode == "portrait-cartoon"
-    profile_face_mode = art_directed_face_mode and args.portrait_view != "front"
-    pose_face_mode = args.design_mode == "portrait-pose"
+    portrait_design_mode = args.design_mode in ("portrait-pose", "portrait-q", "portrait-cartoon")
+    back_view_mode = portrait_design_mode and args.portrait_view == "back"
+    portrait_face_mode = portrait_design_mode and not back_view_mode
+    scripted_face_mode = args.design_mode in ("portrait-pose", "portrait-q") and not back_view_mode
+    chibi_face_mode = args.design_mode == "portrait-q" and not back_view_mode
+    art_directed_face_mode = args.design_mode == "portrait-cartoon" and not back_view_mode
+    profile_face_mode = art_directed_face_mode and args.portrait_view in ("profile-left", "profile-right")
+    pose_face_mode = args.design_mode == "portrait-pose" and not back_view_mode
     left_eye_cells = [
         (int(anchor["x"]), int(anchor["y"]))
         for anchor in feature_anchors
@@ -1818,22 +1847,29 @@ def write_outputs(
             face_skin_color_count <= art_directed_skin_color_limit
             and face_region_color_count <= art_directed_face_color_limit
         ),
-        "portrait_default_uses_at_most_sixteen_colors": not portrait_face_mode
+        "portrait_default_uses_at_most_sixteen_colors": not portrait_design_mode
         or args.exact_colors
         or args.max_colors > DEFAULT_SKILL_COLORS
         or len(counts) <= 16,
-        "portrait_extended_palette_respects_requested_limit": not portrait_face_mode
+        "portrait_extended_palette_respects_requested_limit": not portrait_design_mode
         or len(counts) <= args.max_colors,
         "portrait_pose_preserves_isotropic_body": not pose_face_mode
         or isinstance(layout.get("scale"), (int, float)),
         "portrait_pose_retains_subject_mass": not pose_face_mode or non_empty >= 400,
         "portrait_head_is_emphasized": args.design_mode != "portrait-q"
+        or back_view_mode
         or (scale_ratio >= 1.55 and height_ratio >= 1.90),
         "portrait_head_owns_information_budget": args.design_mode != "portrait-q"
+        or back_view_mode
         or round(non_empty * 0.45) <= head_cell_count <= round(non_empty * 0.60),
+        "portrait_back_has_head_anchor": not back_view_mode
+        or (
+            head_cell_count >= max(80, round(non_empty * 0.12))
+            and body_cell_count >= max(180, round(non_empty * 0.40))
+        ),
         "portrait_cartoon_head_body_balance": args.design_mode != "portrait-cartoon"
         or (
-            round(non_empty * (0.30 if profile_face_mode else 0.40))
+            round(non_empty * (0.18 if back_view_mode else (0.30 if profile_face_mode else 0.40)))
             <= head_cell_count
             <= round(non_empty * 0.60)
             and body_cell_count >= max(180, round(non_empty * 0.40))
@@ -1909,6 +1945,12 @@ def main() -> int:
                 (face_x - crop_x, face_y - crop_y, face_width, face_height),
                 image.size,
             )
+        if args.head_box:
+            head_x, head_y, head_width, head_height = args.head_box
+            args.head_box = clip_box(
+                (head_x - crop_x, head_y - crop_y, head_width, head_height),
+                image.size,
+            )
         adjusted_focus = []
         for focus_x, focus_y, focus_width, focus_height in args.focus_box:
             adjusted_focus.append(
@@ -1919,26 +1961,38 @@ def main() -> int:
             )
         args.focus_box = adjusted_focus
     face_detection = None
+    head_detection = None
     if args.design_mode in ("semantic", "portrait-pose", "portrait-q", "portrait-cartoon") and args.subject_mode == "cutout":
-        if args.face_box is None:
+        if args.portrait_view == "back" and args.design_mode in ("portrait-pose", "portrait-q", "portrait-cartoon"):
+            args.face_box = None
+            face_detection = "not-applicable-back-view"
+            if args.head_box is None:
+                args.head_box, head_detection = detect_back_head_box(image)
+            else:
+                args.head_box = clip_box(args.head_box, image.size)
+                head_detection = "user-provided"
+        elif args.face_box is None:
             args.face_box, face_detection = detect_face_box(image)
         else:
             args.face_box = clip_box(args.face_box, image.size)
             face_detection = "user-provided"
     if args.design_mode == "portrait-q":
-        if args.face_box is None:
+        if args.face_box is None and args.portrait_view != "back":
             raise ValueError("portrait-q requires a detectable face or --face-box")
-        fitted, layout = fit_portrait_q(
-            image,
-            args.margin,
-            args.face_box,
-            args.head_scale,
-            args.body_scale,
-            args.body_height_scale,
-        )
+        if args.portrait_view == "back":
+            fitted, layout = fit_to_grid(image, args.subject_mode, args.margin, None)
+        else:
+            fitted, layout = fit_portrait_q(
+                image,
+                args.margin,
+                args.face_box,
+                args.head_scale,
+                args.body_scale,
+                args.body_height_scale,
+            )
     else:
         fitted, layout = fit_to_grid(image, args.subject_mode, args.margin, args.face_box)
-        if args.design_mode == "portrait-cartoon" and layout.get("target_face_box"):
+        if args.design_mode == "portrait-cartoon" and layout.get("target_face_box") and args.portrait_view != "back":
             face_x, face_y, face_width, face_height = layout["target_face_box"]
             head_left = max(0, round(face_x - 0.34 * face_width))
             head_top = max(0, round(face_y - 0.48 * face_height))
@@ -1950,7 +2004,15 @@ def main() -> int:
                 max(1, head_right - head_left),
                 max(1, head_bottom - head_top),
             )
+    if args.head_box:
+        layout["target_head_box"] = map_box_to_grid(
+            args.head_box,
+            layout["source_crop"],
+            layout.get("scale_xy", layout["scale"]),
+            layout["offset"],
+        )
     layout["face_detection"] = face_detection
+    layout["head_detection"] = head_detection
     rgba = np.asarray(fitted, dtype=np.uint8)
     occupied = rgba[:, :, 3] >= args.alpha_threshold
     if not np.any(occupied):

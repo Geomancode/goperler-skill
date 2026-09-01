@@ -56,7 +56,7 @@ def main() -> int:
             assert (output / "grid.png").exists()
             assert (output / "grid.csv").exists()
             assert (output / "color-counts.csv").exists()
-            with Image.open(output / "effect-preview.png") as effect:
+            with Image.open(output / "bead-layout-preview.png") as effect:
                 assert effect.size == (1200, 1200)
 
         comparison = temp / "size-comparison.png"
@@ -67,6 +67,8 @@ def main() -> int:
                 str(outputs[52]),
                 str(outputs[78]),
                 str(comparison),
+                "--source-name",
+                "bead-layout-preview.png",
             ],
             check=True,
             capture_output=True,
@@ -122,6 +124,46 @@ def main() -> int:
         assert profile_features.count("visible_eye_highlight") == 1
         assert "left_eye_highlight" not in profile_features
         assert "right_eye_highlight" not in profile_features
+
+        back_source = temp / "back-source.png"
+        back_output = temp / "back-output"
+        back = Image.new("RGBA", (160, 180), (0, 0, 0, 0))
+        back_draw = ImageDraw.Draw(back)
+        back_draw.ellipse((28, 8, 132, 104), fill=(83, 35, 31, 255))
+        back_draw.rectangle((36, 55, 124, 150), fill=(83, 35, 31, 255))
+        back_draw.polygon([(36, 88), (124, 88), (146, 178), (14, 178)], fill=(65, 115, 172, 255))
+        back_draw.line((80, 90, 80, 178), fill=(180, 205, 228, 255), width=5)
+        back_draw.rectangle((14, 100, 34, 168), fill=(241, 184, 145, 255))
+        back_draw.rectangle((126, 100, 146, 168), fill=(241, 184, 145, 255))
+        back.save(back_source)
+        subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "scripts" / "make_bead_pattern.py"),
+                str(back_source),
+                str(back_output),
+                "--grid-size",
+                "52",
+                "--subject-mode",
+                "cutout",
+                "--design-mode",
+                "portrait-cartoon",
+                "--portrait-view",
+                "back",
+                "--head-box",
+                "28,8,104,96",
+                "--max-colors",
+                "8",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        back_summary = json.loads((back_output / "summary.json").read_text(encoding="utf-8"))
+        assert back_summary["ok"] is True
+        assert back_summary["portrait_view"] == "back"
+        assert back_summary["validations"]["portrait_back_has_head_anchor"] is True
+        assert back_summary["feature_anchors"] == []
     print("Smoke test passed.")
     return 0
 

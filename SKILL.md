@@ -1,6 +1,6 @@
 ---
 name: make-52x52-bead-pattern
-description: Art-direct and convert a photograph or isolated subject into a beautiful, production-ready 52×52 or 78×78 fuse-bead pattern from the complete MARD 291-color palette, and optionally render a photorealistic handheld photo of the finished craft. Default to at most 20 colors; support explicit 52×52 variants up to 30 colors and detailed 78×78 variants up to 40 colors. Recompose photographed people as polished Japanese anime-inspired Q characters with an expressive enlarged head, designed facial features, substantial pose-bearing shoulders/torso/limbs, coherent hair, clothing, gestures, and signature objects; never reduce them to either a miniature adult or a giant bobble head with a stick body. Also use for pets, objects, food, logos, cutout, palette mapping, counting, validation, preview, direct-construction exports, or realistic fuse-bead product mockups.
+description: Art-direct and convert a photograph or isolated subject into a beautiful, production-ready 52×52 or 78×78 fuse-bead pattern from the complete MARD 291-color palette, plus a photorealistic handheld finished-craft effect image for every requested size. Default to at most 20 colors; support explicit 52×52 variants up to 30 colors and detailed 78×78 variants up to 40 colors. Recompose photographed people from front, left/right profile, or back views as polished Japanese anime-inspired Q characters with an expressive enlarged head or head/hair anchor, substantial pose-bearing shoulders/torso/limbs, coherent hair, clothing, gestures, and signature objects; never reduce them to either a miniature adult or a giant bobble head with a stick body. Also use for pets, objects, food, logos, cutout, palette mapping, counting, validation, preview, direct-construction exports, or realistic fuse-bead product mockups.
 ---
 
 # Design a 52×52 or 78×78 MARD Bead Pattern
@@ -39,7 +39,7 @@ For every photographed person, use an image-generation/editing pass before deter
 
 1. Create a genuinely transparent isolated character master. Verify an actual alpha channel; reject a painted checkerboard, white rectangle, halo, or shadow posing as transparency.
 2. Preserve identity, pose, head tilt, shoulder line, arm/hand placement, hair length, clothing silhouette, skin family, face direction, and signature objects. Rebuild the proportions, not the pose: do not replace the source gesture with a generic front-facing doll.
-3. Build the reference-style anime-Q hierarchy: a moderately enlarged elegant head; for frontal and three-quarter faces, two large paired almond-shaped eyes with lashes, sclera, pupils, warm irises, and highlights; for a true profile, one anatomically visible eye with the same internal construction and no invented frontal second eye; separated brows, a tiny nose cue, a small attractive mouth, a clean jaw, and coherent bangs/hair masses. Use the simpler bead-icon face only in the opt-in `portrait-pose` mode.
+3. Build the reference-style anime-Q hierarchy according to view: frontal and three-quarter faces use two large paired almond-shaped eyes; a true profile uses one anatomically visible eye and no invented second eye; a pure back view uses no face at all and instead protects crown shape, hair silhouette/parting, shoulder line, clothing back, and pose. Use the simpler bead-icon face only in the opt-in `portrait-pose` mode.
 4. Use broad flat color families and clean silhouette boundaries. Design the face completely in this prepass: keep the approved eye shapes, pupils, highlights, brows, nose cue, mouth, and jaw as coherent low-detail planes that survive the requested grid reduction. Use a small controlled skin family rather than noisy photographic shading. Avoid skin texture, random speckles, glow, scenery, and text.
 5. Keep the head around 38–50% of occupied character height for a half-body composition. Preserve enough shoulder, torso, arm, hand, garment, and prop area that the pose remains the second reading after the face. Reject a generic doll pose, giant bobble head, tiny stick body, merely enlarged photographic face, or generic emoji face.
 
@@ -82,7 +82,8 @@ The final hierarchy should read at three viewing distances: expressive eyes and 
    - choose `portrait-pose` only when the user explicitly requests natural proportions or rejects Q/chibi anatomy;
    - crop away low-priority legs, empty space, or scenery with `--source-crop` when a full figure would make the face narrower than 12 cells;
    - locate the facial core and pass `--face-box x,y,width,height` when automatic detection is uncertain;
-   - pass `--portrait-view profile-left` or `--portrait-view profile-right` for a true side profile; keep the default `front` for frontal and ordinary three-quarter faces;
+   - use `--portrait-view front` for frontal/ordinary three-quarter faces, `profile-left` or `profile-right` for true side profiles, and `back` for a pure rear view with no visible face;
+   - in `back` mode, omit `--face-box`; optionally pass `--head-box x,y,width,height` when the automatic crown/head-hair anchor is unsuitable;
    - in `portrait-pose`, target a facial-core width of at least 10 cells and prefer 11–15; do not sacrifice the body pose merely to reach a larger face;
    - in anime-Q modes, target a facial-core width of 18–24 cells on 52×52 or 27–36 on 78×78; reject below 16 or 24 respectively;
    - always use explicit head/body scaling in `portrait-q`; never use those flags in the natural-proportion `portrait-pose` exception;
@@ -94,11 +95,11 @@ The final hierarchy should read at three viewing distances: expressive eyes and 
    - use `preview-on-grid.png` and the gray-checker empty cells in `grid.png` to verify that white beads are never confused with background holes.
 6. Inspect `distance-preview.png` first, then `preview.png`, `face-detail.png`, `semantic-design.png`, `semantic-weight.png`, `grid.png`, and `summary.json`. Decide whether the result is attractive before reading its numerical validations.
 7. Revise crop, face box, head scale, focus box, or accent weight if an identity anchor is unclear. Do not repair a structurally weak design with random one-cell noise.
-8. If the user requests a real finished-craft photo, product mockup, handheld charm, or photographed presentation, read `references/craft-photo-rendering.md` and render it only after the deterministic pattern passes validation. Use the exact pattern as the primary geometry/color reference; use the original photo only for identity and pose verification.
-9. When the user requests both 52×52 and 78×78, generate and review each size independently. Each output directory must contain its own `effect-preview.png`; then run `scripts/make_size_comparison.py OUTPUT_52 OUTPUT_78 DESTINATION.png` to create one labelled side-by-side `size-comparison.png`. Never show one size's preview as evidence for the other size, and never omit the size-specific effect images merely because both construction charts exist.
+8. After each deterministic pattern passes validation, read `references/craft-photo-rendering.md` and generate `effect-preview.png`: a photorealistic handheld finished-craft presentation in a casual craft setting. The validated pattern is the geometry/color authority; the original photo is only identity/pose evidence; an optional user reference controls material, hand, lighting, and background only. Call it synthetic presentation imagery.
+9. When the user requests both 52×52 and 78×78, generate and review each size independently. Each directory must contain its own deterministic `bead-layout-preview.png` and separately generated handheld `effect-preview.png`; then run `scripts/make_size_comparison.py OUTPUT_52 OUTPUT_78 DESTINATION.png` to compare the finished-craft effects. Never reuse or resize one size's effect image for the other.
 10. Deliver every requested output directory and state each size's actual color count, bead count, design mode, preserved features, effect-preview path, comparison path when applicable, and whether any craft photo is synthetic presentation imagery.
 
-## Optional photographed craft presentation
+## Required photographed effect presentation
 
 Keep construction and presentation as separate layers:
 
@@ -109,7 +110,8 @@ Keep construction and presentation as separate layers:
 - Use a selective one-cell dark contour where it clarifies the outer silhouette or an internal overlap. Do not force a heavy black outline around every skin, hair, or clothing boundary.
 - Add glitter, pearl, transparent, or translucent bead effects only when the user explicitly requests them or the planned bead inventory records such a finish. Never let decorative highlights create fake construction colors.
 - Label the result a synthetic craft-photo mockup. It is a presentation aid, not proof that the item was physically built and not a substitute for the grid.
-- If multiple board sizes are requested together and the user also wants photographed craft presentation, render one locked mockup from each validated pattern. Name or label them by board size; do not reuse or rescale the 52×52 mockup as the 78×78 result.
+- Save this standard deliverable as `effect-preview.png`. The deterministic circular-bead engineering render is `bead-layout-preview.png`; never present that engineering render as the requested finished-product effect image.
+- If multiple board sizes are requested, render one locked mockup from each validated pattern. Name or label them by board size; do not reuse or rescale the 52×52 mockup as the 78×78 result.
 
 ## Portrait command
 
@@ -171,7 +173,7 @@ python scripts/make_bead_pattern.py CARTOON_MASTER OUTPUT_DIRECTORY `
 - Focus regions are not merely color-weighted: their outer shape and body attachment must remain legible after compression.
 - Weighted MARD selection gives facial features, significant edges, focus boxes, and accent colors more influence than low-detail fill.
 - In `portrait-cartoon`, treat the approved art-direction master as authoritative. Preserve its facial pixels through semantic weighting and MARD mapping; never flatten the face or procedurally redraw its eyes, brows, nose, or mouth.
-- Respect face direction. `--portrait-view front` protects and validates a paired-eye composition. `profile-left` and `profile-right` protect only the one anatomically visible eye, use a profile-appropriate face-width threshold, and must never synthesize or validate a second frontal eye from hair or shadow.
+- Respect viewing direction. `front` protects and validates a paired-eye composition. `profile-left` and `profile-right` protect only the one anatomically visible eye and never synthesize a second. `back` disables face detection and all eye/brow/nose/mouth requirements; it validates a head/hair anchor, body mass, shoulder/torso pose, hair flow, clothing back, and signature objects instead.
 - Preserve visible eye light as part of that authority. After mapping, detect each dark pupil as a connected component before placing any highlight bead. For 52×52, use exactly one T1/near-white bead per eye in the pupil's lower-left quadrant, with both beads on the same global row and the same global side; do not mirror them toward the nose and do not add a second white or transition bead. This prevents a white bar and cross-eyed appearance at the smaller scale. For 78×78, keep exactly four T1/near-white cells in a compact 2×2 block per eye. Anchor every motif to the actual pupil boundary and keep it separated from the sclera whenever geometry permits. Never place a light on skin, brow, hair, sclera, or outside the pupil; do not enlarge the eye, add a black frame, or shift its baseline. Use an eye-style reference only for this dark-pupil/highlight relationship, never for identity, hair, pose, clothing, or composition.
 - In `portrait-q` fallback, explicitly reserve a clean light sclera color and a muted rose mouth color so large hair or clothing masses cannot crowd essential facial colors out of the limited palette.
 - Spend explicitly requested extra colors on coherent hair, clothing, skin-edge, and signature-object planes. In `portrait-cartoon`, use up to six coherent skin-related colors and eighteen face-box colors at a 20-color ceiling. A requested 52×52/30-color version may use up to eight coherent skin colors and twenty-six face-box colors; a detailed 78×78/40-color version may use up to twelve coherent skin colors and thirty-four face-box colors because that box includes surrounding hair. Accept these higher limits only when the preview shows continuous intentional planes rather than isolated skin speckles. Never introduce dithering merely to consume the allowance.
@@ -194,12 +196,13 @@ Reject and revise a portrait if any condition fails:
 - In `portrait-pose`, either dark vertical eye disappears, the cheek blocks are unbalanced, or face details compete with the silhouette.
 - The eyes occupy different rows, have unequal cell counts or shapes, are not mirrored around the facial centerline, or either eye touches a dark hair/shadow cell and visually changes width.
 - For a profile, the visible eye is missing or unclear, a second frontal eye has been invented, or a dark hair/brow component has been mistaken for a second pupil. Paired-eye symmetry tests do not apply to a declared profile.
+- For a back view, any face or eye has been invented, the crown/head-hair anchor is lost, or the rear shoulder line, hair flow, clothing back, and pose no longer match the source.
 - In `portrait-q`, either eye lacks a readable high-contrast cluster, the pair is not aligned as one designed unit, or either eye merges into hair/eyebrows.
 - In `portrait-cartoon`, palette mapping changes the approved eye shape, replaces it with a fixed black rectangle/ring, produces a mask/goggle impression, loses either pupil/highlight relationship, or makes the face less attractive than the art-direction master.
 - Either eye lacks the exact scale-specific reference highlight (one lower-left white bead on 52×52, or an inner white 2×2 group on 78×78), the 52×52 highlights are mirrored toward the nose, occupy different rows, contain extra white/transition beads, or become a white bar, the 78×78 eyes receive unequal highlight counts or relative layouts, the group merges into the sclera, or a highlight lands outside its detected dark pupil component.
 - The nose and mouth share a muddy color, the mouth is darker/browner than a muted rose, or unnecessary blush/noise appears on the cheeks.
 - In scripted fallback modes, skin uses more than one MARD color, hair within the face box uses more than two tones, or the face box uses more than nine colors. In `portrait-cartoon`, reject random one-cell skin noise or more than six coherent skin-related colors, but do not destroy designed features merely to meet the fallback limit.
-- The facial core is narrower than 10 cells in `portrait-pose` or 16 cells in an anime-Q mode; prefer 18–24 cells for anime-Q.
+- Except for `back`, the facial core is narrower than 10 cells in `portrait-pose` or the view-appropriate anime-Q threshold. A pure back view has no face-width requirement.
 - In `portrait-pose`, the head/body ratio, shoulder line, torso axis, hand location, stance, or garment silhouette differs materially from the source.
 - In an anime-Q result, the head is not visibly emphasized, exceeds about 58% of occupied cells, or reads as a giant bobble head.
 - Fewer than 40% of occupied cells or fewer than 180 cells remain for body, pose, clothing, hands, and accessories, or the body reads as a featureless stick/block.
@@ -226,8 +229,8 @@ Require all of the following:
 - `portrait-cartoon` eye-highlight anchors use the exact scale-specific motif: on 52×52, one lower-left T1/near-white cell per visible eye; on 78×78, four inner T1/near-white cells in a 2×2 group per visible eye. Every anchor lies inside its recorded pupil box. Frontal pairs additionally share one normalized motif and global side without nose-side mirroring; a declared profile validates only its single visible eye.
 - PNG, CSV, JSON, legend, and counts agree.
 - No half-transparent construction cell exists; source files are never overwritten.
-- Any optional generated craft photo preserves the validated silhouette, pose, eye alignment, signature-object relationship, and dominant color blocks; it is never used to validate bead counts or MARD codes.
-- Every requested board size has its own `effect-preview.png` generated from that size's exact `code_grid`. A multi-size delivery also has a labelled `size-comparison.png` built from the two validated effect previews, with the reported color and bead counts matching each size's `summary.json`.
+- Every generated effect photo preserves the validated silhouette, pose, view direction, applicable eye alignment, signature-object relationship, and dominant color blocks; it is never used to validate bead counts or MARD codes.
+- Every requested board size has its own deterministic `bead-layout-preview.png` generated from that size's exact `code_grid` and its own synthetic handheld `effect-preview.png` generated from that validated pattern. A multi-size delivery also has a labelled `size-comparison.png` built from the two finished-craft effects.
 - `summary.json` reports `ok: true`. Default photographed-person outputs use an approved anime-Q master with `portrait-cartoon` and must pass source-eye preservation, controlled-face-color, face-width, head/body-balance, and retained-pose checks. Fixed facial anchors, one-skin-plane, and at-most-nine-face-color checks apply only to scripted fallback modes. A human visual review of `distance-preview.png` remains mandatory because numerical checks cannot approve an ugly or frightening face. `portrait-q` is only the fallback; `portrait-pose` is only the explicit natural-proportion exception. Default portraits use at most 16 colors; explicitly requested extended versions respect their 30/40 ceiling.
 - Output records palette provenance and the screen-HEX warning.
 
@@ -237,7 +240,8 @@ Require all of the following:
 - `preview.png`: nearest-neighbor enlarged result.
 - `preview-on-grid.png`: nearest-neighbor result over a gray checkerboard so opaque white beads remain visibly distinct from empty cells.
 - `distance-preview.png`: normal-viewing-distance recognition check.
-- `effect-preview.png`: clean size-labelled fuse-bead effect image rendered from the exact construction grid, with visible bead circles and holes; required for every board size.
+- `bead-layout-preview.png`: deterministic size-labelled circular-bead engineering render generated from the exact code grid; useful for structural checking, but not the finished-product effect image.
+- `effect-preview.png`: required synthetic photorealistic handheld photo of the finished fuse-bead craft, generated separately for each board size after validation.
 - `face-detail.png`: enlarged final face crop for eye/brow/nose/mouth inspection.
 - `fitted-subject.png`: designed grid-size source before MARD mapping.
 - `semantic-design.png`: body (green), head (orange), face (red), and protected focus (blue) boxes over the designed source.
@@ -247,8 +251,7 @@ Require all of the following:
 - `color-counts.csv`: required beads and reserve.
 - `pattern.json`: grid, boxes, design mode, and feature anchors.
 - `summary.json`: validation, counts, face width, facial-region and skin-plane color counts, head/body scales and ratio, occupied-cell counts, protected-region counts, and anchors.
-- `craft-photo.png` (optional): synthetic photorealistic handheld presentation of the validated pattern; never a construction source.
-- `size-comparison.png` (multi-size delivery): labelled side-by-side comparison of the validated 52×52 and 78×78 effect previews, generated by `scripts/make_size_comparison.py`.
+- `size-comparison.png` (multi-size delivery): labelled side-by-side comparison of the two size-specific handheld finished-craft effects, generated by `scripts/make_size_comparison.py`.
 
 ## Palette policy
 

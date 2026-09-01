@@ -6,7 +6,8 @@
 | `preview.png` | Enlarged nearest-neighbor pattern preview. |
 | `preview-on-grid.png` | Pattern over checkerboard; distinguishes white beads from empty cells. |
 | `distance-preview.png` | Small normal-viewing-distance recognition check. |
-| `effect-preview.png` | Size-labelled bead-effect rendering made from the exact grid, with visible circular beads and holes. Required for every board size. |
+| `bead-layout-preview.png` | Deterministic size-labelled circular-bead engineering render made from the exact grid. |
+| `effect-preview.png` | Required synthetic handheld finished-craft photo, generated separately from each validated board size. |
 | `face-detail.png` | Enlarged face inspection image. |
 | `fitted-subject.png` | Designed subject fitted to the target grid before palette mapping. |
 | `semantic-design.png` | Visualized body, head, face, and focus regions. |
@@ -31,6 +32,7 @@ For construction, use `grid.png`, `grid.csv`, `color-counts.csv`, and `pattern.p
 - All codes exist in the selected palette.
 - White subject cells remain opaque.
 - A declared profile has exactly one validated visible-eye highlight motif and no synthetic second-eye requirement.
+- A declared back view has no facial anchors and retains a validated head/hair anchor plus sufficient body/pose mass.
 - Human visual review approves `distance-preview.png` and `preview-on-grid.png`.
-- `effect-preview.png` exists for every requested board size and agrees with that size's `summary.json`.
+- `bead-layout-preview.png` agrees exactly with the deterministic grid. `effect-preview.png` exists for every requested size, is labelled as synthetic presentation imagery, and visually preserves that validated pattern.
 - A two-size delivery includes `size-comparison.png`; labels, colors, and bead counts agree with the two summaries.

@@ -17,6 +17,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("output_52", type=Path, help="Completed 52x52 output directory")
     parser.add_argument("output_78", type=Path, help="Completed 78x78 output directory")
     parser.add_argument("destination", type=Path, help="Destination PNG path")
+    parser.add_argument(
+        "--source-name",
+        default="effect-preview.png",
+        help="Image filename within each output directory; defaults to finished-craft effect-preview.png",
+    )
     return parser.parse_args()
 
 
@@ -33,12 +38,12 @@ def load_font(size: int) -> ImageFont.ImageFont:
     return ImageFont.load_default()
 
 
-def read_output(directory: Path, expected_grid: str) -> tuple[Image.Image, dict]:
+def read_output(directory: Path, expected_grid: str, source_name: str) -> tuple[Image.Image, dict]:
     summary_path = directory / "summary.json"
-    effect_path = directory / "effect-preview.png"
+    effect_path = directory / source_name
     if not summary_path.is_file() or not effect_path.is_file():
         raise FileNotFoundError(
-            f"{directory} must contain summary.json and effect-preview.png"
+            f"{directory} must contain summary.json and {source_name}"
         )
     summary = json.loads(summary_path.read_text(encoding="utf-8"))
     if summary.get("ok") is not True:
@@ -64,8 +69,8 @@ def draw_centered(draw: ImageDraw.ImageDraw, center: tuple[int, int], text: str,
 
 def main() -> int:
     args = parse_args()
-    image_52, summary_52 = read_output(args.output_52, "52x52")
-    image_78, summary_78 = read_output(args.output_78, "78x78")
+    image_52, summary_52 = read_output(args.output_52, "52x52", args.source_name)
+    image_78, summary_78 = read_output(args.output_78, "78x78", args.source_name)
 
     panel_size = 1060
     margin = 70
