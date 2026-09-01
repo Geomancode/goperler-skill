@@ -1,4 +1,4 @@
 interface:
   display_name: "设计52或78格MARD动漫Q版拼豆图"
   short_description: "输出施工图、独立成品图及手持场景图"
-  default_prompt: "Use $make-52x52-bead-pattern to redesign my photo as a polished anime-Q character, produce mirrored 52x52 or 78x78 MARD construction charts, four clean finished-product views, and four matching photographic scene mockups."
+  default_prompt: "Use $make-52x52-bead-pattern to redesign my photo as a polished anime-Q character, produce mirrored 52x52 or 78x78 MARD construction charts, four separate clean finished-product images, and four separate matching photographic scene mockups. Do not combine finishes unless I explicitly request a contact sheet."

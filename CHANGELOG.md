@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.1
+
+- Made each of the four clean products and four photographic scenes a separate required deliverable.
+- Made contact sheets and multi-size comparison images opt-in only; they can never replace the individual files.
+
 ## 1.7.0
 
 - Split presentation deliverables into clean `product-*` finished-product images and matching `scene-*` photographic mockups for every ironing style and size.

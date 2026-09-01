@@ -97,8 +97,8 @@ The final hierarchy should read at three viewing distances: expressive eyes and 
 7. Revise crop, face box, head scale, focus box, or accent weight if an identity anchor is unclear. Do not repair a structurally weak design with random one-cell noise.
 8. After each deterministic pattern passes validation, verify the two-stage direction contract: `pattern.png`, `grid.csv`, and `pattern.json.cells` are already the complete horizontal mirror of the input photograph; `presentation-pattern.png` is the exact horizontal mirror of that construction pattern and therefore returns to the input direction. Never mirror only the face or an accessory.
 9. Read `references/craft-photo-rendering.md`. Image generation may create only an empty hand/workspace background plate; it must not redraw the bead subject. Run `scripts/render_exact_effects.py OUTPUT_DIRECTORY --background BACKGROUND.png`. For each of standard-hole, full-fuse, true short-nap towel, and textured-mesh, export both a clean isolated `product-*` image and a photographic `scene-*` image. Both layers must use the identical presentation cell matrix. Require `effect-color-audit.json.ok: true`. Every white hair/eye highlight cell must occur in all eight outputs; no bead body may contain a split color or painted facial mark.
-10. Assemble `product-preview.png` and `scene-preview.png` separately with `scripts/make_finish_contact_sheet.py --kind product|scene`. When the user requests both 52×52 and 78×78, independently generate `product-size-comparison.png` and `scene-size-comparison.png` with `scripts/make_size_comparison.py --source-name ...`. Never reuse or resize one size's product or scene image for the other.
-11. Deliver three clearly separated layers: construction charts, clean finished-product images, and photographic scene mockups. State each size's actual color count, bead count, design mode, preserved features, product/contact-sheet paths, scene/contact-sheet paths, color-audit path, and both comparison paths when applicable. Label scene images as synthetic presentation imagery.
+10. Keep every finish as its own image. Do not assemble the four clean products or the four scene mockups into a contact sheet by default. Use `scripts/make_finish_contact_sheet.py` or `scripts/make_size_comparison.py` only when the user explicitly requests a summary sheet or size comparison; those optional extras never replace any individual image. Never reuse or resize one size's product or scene image for another.
+11. Deliver three clearly separated layers: construction charts, four individual clean finished-product images, and four individual photographic scene mockups for every requested size. State each size's actual color count, bead count, design mode, preserved features, individual product paths, individual scene paths, and color-audit path. Mention optional contact sheets or comparisons only when explicitly requested and generated. Label scene images as synthetic presentation imagery.
 
 ## Required photographed effect presentation
 
@@ -114,8 +114,8 @@ Keep construction and presentation as separate layers:
 - Use a selective one-cell dark contour where it clarifies the outer silhouette or an internal overlap. Do not force a heavy black outline around every skin, hair, or clothing boundary.
 - Add glitter, pearl, transparent, or translucent bead effects only when the user explicitly requests them or the planned bead inventory records such a finish. Never let decorative highlights create fake construction colors.
 - Label the result a synthetic craft-photo mockup. It is a presentation aid, not proof that the item was physically built and not a substitute for the grid.
-- Render four clean products from one identical cell matrix: `product-standard-hole.png`, `product-full-fuse.png`, `product-towel.png`, and `product-textured-mesh.png`; assemble them as `product-preview.png`.
-- Render four corresponding photographic scenes from that same matrix: `scene-standard-hole.png`, `scene-full-fuse.png`, `scene-towel.png`, and `scene-textured-mesh.png`; assemble them as `scene-preview.png`. The deterministic circular-bead engineering render is `bead-layout-preview.png`; never present it as either a product image or a scene image.
+- Render and deliver four separate clean products from one identical cell matrix: `product-standard-hole.png`, `product-full-fuse.png`, `product-towel.png`, and `product-textured-mesh.png`. Never combine them into one primary deliverable.
+- Render and deliver four separate photographic scenes from that same matrix: `scene-standard-hole.png`, `scene-full-fuse.png`, `scene-towel.png`, and `scene-textured-mesh.png`. The deterministic circular-bead engineering render is `bead-layout-preview.png`; never present it as either a product image or a scene image. A contact sheet is an optional extra only when explicitly requested.
 - Enforce one occupied cell = one physical bead = one MARD color. Central holes and brightness-only highlights are allowed; half-colored walls, pie-slice splits, neighbour-color rims, and facial features painted inside another bead are automatic rejection failures.
 - If multiple board sizes are requested, render four locked mockups from each validated mirrored pattern. Name or label them by board size; do not reuse or rescale the 52×52 mockups as the 78×78 results.
 
@@ -238,7 +238,7 @@ Require all of the following:
 - Construction files and construction-space metadata are the complete horizontal mirror of the input photograph. `presentation-pattern.png` is byte-for-byte equivalent to a horizontal flip of `pattern.png`, returns to the input direction, and is used by every generated effect.
 - `effect-color-audit.json.ok` is true, reports one presentation hash shared by all four product images and all four scene images, and confirms that every white hair/eye highlight coordinate is preserved in all eight outputs.
 - Every generated effect photo preserves the validated silhouette, pose, view direction, applicable eye alignment, signature-object relationship, and exact cell-level MARD assignment. Every bead body has one solid MARD base color and every facial mark is made of whole cells; the photo is never used to validate bead counts or MARD codes.
-- Every requested board size has its own deterministic `bead-layout-preview.png`, four clean product images plus `product-preview.png`, and four photographic scene images plus `scene-preview.png`. A multi-size delivery also has separate `product-size-comparison.png` and `scene-size-comparison.png` files.
+- Every requested board size has its own deterministic `bead-layout-preview.png`, four separate clean product images, and four separate photographic scene images. Contact sheets and multi-size comparisons are optional and exist only when the user explicitly requests them.
 - `summary.json` reports `ok: true`. Default photographed-person outputs use an approved anime-Q master with `portrait-cartoon` and must pass source-eye preservation, controlled-face-color, face-width, head/body-balance, and retained-pose checks. Fixed facial anchors, one-skin-plane, and at-most-nine-face-color checks apply only to scripted fallback modes. A human visual review of `distance-preview.png` remains mandatory because numerical checks cannot approve an ugly or frightening face. `portrait-q` is only the fallback; `portrait-pose` is only the explicit natural-proportion exception. Default portraits use at most 16 colors; explicitly requested extended versions respect their 30/40 ceiling.
 - Output records palette provenance and the screen-HEX warning.
 
@@ -252,9 +252,9 @@ Require all of the following:
 - `distance-preview.png`: normal-viewing-distance recognition check.
 - `bead-layout-preview.png`: deterministic size-labelled circular-bead engineering render generated from the exact code grid; useful for structural checking, but not the finished-product effect image.
 - `product-standard-hole.png`, `product-full-fuse.png`, `product-towel.png`, `product-textured-mesh.png`: four clean, unobstructed finished-product views on a neutral studio card.
-- `product-preview.png`: labelled 2×2 contact sheet of the four clean products.
+- `product-preview.png` (optional, explicit request only): labelled 2×2 contact sheet of the four clean products; never a substitute for the four individual product files.
 - `scene-standard-hole.png`, `scene-full-fuse.png`, `scene-towel.png`, `scene-textured-mesh.png`: four photographic hand/workspace scene mockups using the exact same products.
-- `scene-preview.png`: labelled 2×2 contact sheet of the four scene mockups.
+- `scene-preview.png` (optional, explicit request only): labelled 2×2 contact sheet of the four scene mockups; never a substitute for the four individual scene files.
 - `effect-*.png`: backward-compatible aliases of `scene-*.png`; do not use these aliases as a substitute for the clean product set in new deliveries.
 - `effect-color-audit.json`: presentation-pattern hash, exact white-cell coordinates, shared-cell-map assertion, direction assertions, and one-bead-one-base-color result.
 - `face-detail.png`: enlarged final face crop for eye/brow/nose/mouth inspection.
@@ -266,7 +266,7 @@ Require all of the following:
 - `color-counts.csv`: required beads and reserve.
 - `pattern.json`: grid, boxes, design mode, and feature anchors.
 - `summary.json`: validation, counts, face width, facial-region and skin-plane color counts, head/body scales and ratio, occupied-cell counts, protected-region counts, and anchors.
-- `product-size-comparison.png` and `scene-size-comparison.png` (multi-size delivery): separate labelled size comparisons for clean products and photographic scenes.
+- `product-size-comparison.png` and `scene-size-comparison.png` (optional, explicit request only): separate labelled size comparisons for clean products and photographic scenes.
 
 ## Palette policy
 

@@ -37,7 +37,7 @@ Export every finish in two distinct presentation layers:
 1. `product-*.png` — clean, unobstructed finished product centered on a restrained neutral studio card. No hand, bead tray, craft room, source scenery, text, or decorative prop may compete with the object.
 2. `scene-*.png` — the exact same finished product composited into a photographic hand/workspace setting. The cell map, colors, white highlights, scale-specific detail, and direction must not change.
 
-Assemble the clean products into `product-preview.png` and the scenes into `scene-preview.png`. Labels belong in contact-sheet margins, never on the craft. Do not use one finish as a resized or filtered substitute for another.
+Deliver all four clean products and all four scenes as separate image files. Do not assemble them by default. If the user explicitly requests a contact sheet, `product-preview.png` and `scene-preview.png` may be generated as optional extras; labels belong in contact-sheet margins, never on the craft. A contact sheet never replaces the individual files. Do not use one finish as a resized or filtered substitute for another.
 
 For `effect-towel.png`, model 毛巾烫 as a hole-free fused face that was softened against a dry cotton terry towel and peeled away. The result is continuous matte plastic with a dense, extremely short, irregular fiber nap: subtly flocked or plush at macro distance, with occasional tiny uneven lint tufts and a very slight fuzzy silhouette halo. At normal distance, the original stepped color blocks remain crisp. This is a surface nap, not an emboss. Reject worm-like grooves, pebble or bubble bumps, donut rings, regular mesh, waffle diamonds, open holes, glossy candy beads, felt fabric replacement, or long hair-like fibers. Every microscopic fiber over a cell inherits that cell's single MARD color; never let pale lint contaminate dark regions or soften a color boundary.
 
@@ -73,4 +73,4 @@ Reject and regenerate if any condition holds:
 - New colors, writing, accessories, holes, limbs, or characters appear.
 - The object looks physically impossible to fuse or hang.
 
-When delivering, identify `product-preview.png` as the clean finished-product sheet and `scene-preview.png` as the synthetic photographic scene sheet. Direct construction back to `grid.png`, `grid.csv`, and `color-counts.csv`. Call `bead-layout-preview.png` the deterministic engineering preview, not either finished presentation layer.
+When delivering, list each `product-*` and `scene-*` file separately. Mention `product-preview.png` or `scene-preview.png` only if the user explicitly requested and received those optional sheets. Direct construction back to `grid.png`, `grid.csv`, and `color-counts.csv`. Call `bead-layout-preview.png` the deterministic engineering preview, not either finished presentation layer.

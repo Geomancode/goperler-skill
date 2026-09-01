@@ -42,9 +42,9 @@
 ├── agents/openai.yaml              UI 名称与默认提示
 ├── scripts/
 │   ├── make_bead_pattern.py        确定性图纸生成器
-│   ├── make_finish_contact_sheet.py 四种烫法成品图汇总
+│   ├── make_finish_contact_sheet.py 可选的四种烫法汇总图
 │   ├── render_exact_effects.py     逐格锁色的四种成品渲染与审计
-│   ├── make_size_comparison.py     双尺寸效果对比图
+│   ├── make_size_comparison.py     可选的双尺寸效果对比图
 │   └── remove_fake_checkerboard.py 伪棋盘格转真透明
 ├── references/
 │   ├── mard-291-screen-reference.csv
@@ -117,10 +117,10 @@ python scripts/make_bead_pattern.py q-master.png output-52 `
 - `bead-layout-preview.png`：由精确施工网格渲染的圆豆工程预览。
 - `product-standard-hole.png`、`product-full-fuse.png`、`product-towel.png`、`product-textured-mesh.png`：中性背景上的四种独立成品图。
 - `scene-standard-hole.png`、`scene-full-fuse.png`、`scene-towel.png`、`scene-textured-mesh.png`：对应的四种手持/工作台场景效果图。
-- `product-preview.png`、`scene-preview.png`：分别汇总成品与场景的两张四宫格。
+- `product-preview.png`、`scene-preview.png`：仅在用户明确要求汇总图时额外生成；不能替代八张独立图片。
 - `effect-color-audit.json`：验证四种成品与四种场景共享同一逐格配色、保留全部白色高光，并回到输入照片方向。
 - `summary.json`：验证结果、色数、豆数、五官锚点和色卡来源。
-- `product-size-comparison.png`、`scene-size-comparison.png`：分别比较两种尺寸的成品与场景。
+- `product-size-comparison.png`、`scene-size-comparison.png`：仅在用户明确要求尺寸对比时额外生成。
 
 完整字段说明见 [docs/OUTPUTS.md](docs/OUTPUTS.md)。
 

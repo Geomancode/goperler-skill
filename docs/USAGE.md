@@ -87,27 +87,20 @@ python scripts/render_exact_effects.py output-78-portrait --background empty-han
 
 This creates two separate four-image sets: clean `product-*` finished-product images on a neutral studio card, and photographic `scene-*` hand/workspace mockups. It also creates backward-compatible `effect-*` scene aliases and `effect-color-audit.json`. All eight new outputs use the same presentation cell matrix. A bead body remains one solid MARD base color; holes and brightness-only reflections do not authorize split-color plastic. White hair and eye-highlight cells are mandatory in every image.
 
+Deliver the individual files directly. For each size this means one `grid.png`, four separate `product-*` images, and four separate `scene-*` images. Do not combine the four finishes into one primary image, and do not substitute a hand-held scene for a clean finished-product view.
+
+Only when the user explicitly requests a contact sheet or size comparison, create optional extras:
+
 ```powershell
 python scripts/make_finish_contact_sheet.py output-52-portrait output-52-portrait/product-preview.png --kind product
 python scripts/make_finish_contact_sheet.py output-52-portrait output-52-portrait/scene-preview.png --kind scene
 python scripts/make_finish_contact_sheet.py output-78-portrait output-78-portrait/product-preview.png --kind product
 python scripts/make_finish_contact_sheet.py output-78-portrait output-78-portrait/scene-preview.png --kind scene
-```
-
-```powershell
 python scripts/make_size_comparison.py output-52-portrait output-78-portrait product-size-comparison.png --source-name product-preview.png
 python scripts/make_size_comparison.py output-52-portrait output-78-portrait scene-size-comparison.png --source-name scene-preview.png
 ```
 
-Deliver all six summary visuals:
-
-- both sizes' `grid.png`
-- both sizes' `product-preview.png`
-- both sizes' `scene-preview.png`
-- `product-size-comparison.png`
-- `scene-size-comparison.png`
-
-The product and scene sets must remain distinct. Never substitute a hand-held scene for the clean finished-product view, or omit the scene after supplying the clean product. Never rescale one size to represent the other. Reject any result that is not the full horizontal mirror of the construction grid, does not return to the input direction, loses a white highlight, or contains a mixed-color bead body.
+These optional summaries never replace the individual product or scene files. Never rescale one size to represent the other. Reject any result that is not the full horizontal mirror of the construction grid, does not return to the input direction, loses a white highlight, or contains a mixed-color bead body.
 
 ## Fake checkerboard cleanup
 
