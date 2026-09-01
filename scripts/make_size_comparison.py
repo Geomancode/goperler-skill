@@ -19,8 +19,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("destination", type=Path, help="Destination PNG path")
     parser.add_argument(
         "--source-name",
-        default="effect-preview.png",
-        help="Image filename within each output directory; defaults to finished-craft effect-preview.png",
+        default="scene-preview.png",
+        help="Image filename within each output directory; defaults to scene-preview.png",
     )
     return parser.parse_args()
 

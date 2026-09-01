@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.0
+
+- Split presentation deliverables into clean `product-*` finished-product images and matching `scene-*` photographic mockups for every ironing style and size.
+- Added separate `product-preview.png`, `scene-preview.png`, `product-size-comparison.png`, and `scene-size-comparison.png` outputs.
+- Extended exact-cell auditing across all eight product/scene variants while retaining legacy `effect-*` scene aliases.
+
 ## 1.6.0
 
 - Changed orientation flow so construction charts are mirrored from the input photograph and the once-flipped finished piece matches the input direction.

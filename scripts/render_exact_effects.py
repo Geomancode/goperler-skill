@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Render four presentation effects without allowing AI to redraw the bead grid.
+"""Render exact isolated products and scene mockups without redrawing the grid.
 
 The construction JSON is the authority. This renderer mirrors the construction
 cells once, verifies that they equal presentation-pattern.png, and paints every
 occupied cell independently with its assigned MARD base color. A photographic
-background plate may be AI-generated, but the bead subject never is.
+background plate may be AI-generated, but the bead subject never is. Every
+finish is exported twice: a clean isolated product image and a photographed
+scene composite. Legacy effect-* files remain aliases of the scene set.
 """
 
 from __future__ import annotations
@@ -94,6 +96,20 @@ def load_background(path: Path | None) -> Image.Image:
             (CANVAS_SIZE, CANVAS_SIZE),
             method=RESAMPLING.LANCZOS,
         )
+
+
+def product_background(size: int) -> Image.Image:
+    """Clean neutral studio card for an unobstructed finished-product view."""
+    image = Image.new("RGB", (size, size), (246, 243, 237))
+    pixels = image.load()
+    center = (size - 1) / 2.0
+    maximum = math.sqrt(2.0) * center
+    for y in range(size):
+        for x in range(size):
+            distance = math.sqrt((x - center) ** 2 + (y - center) ** 2) / maximum
+            value = max(0, min(255, round(248 - 14 * distance)))
+            pixels[x, y] = (value, max(0, value - 2), max(0, value - 6))
+    return image
 
 
 def occupied_bbox(cells: list[list[str | None]]) -> tuple[int, int, int, int]:
@@ -208,6 +224,7 @@ def render_finish(
     cells: list[list[str | None]],
     palette: dict[str, tuple[int, int, int]],
     finish: str,
+    scene: bool,
 ) -> Image.Image:
     x0, y0, x1, y1 = occupied_bbox(cells)
     occupied_width = x1 - x0
@@ -216,7 +233,11 @@ def render_finish(
     craft_width = occupied_width * cell_px
     craft_height = occupied_height * cell_px
     origin_x = (CANVAS_SIZE - craft_width) // 2
-    origin_y = max(225, (CANVAS_SIZE - craft_height) // 2 + 45)
+    origin_y = (
+        max(225, (CANVAS_SIZE - craft_height) // 2 + 45)
+        if scene
+        else (CANVAS_SIZE - craft_height) // 2
+    )
 
     silhouette = Image.new("L", (CANVAS_SIZE, CANVAS_SIZE), 0)
     silhouette_draw = ImageDraw.Draw(silhouette)
@@ -266,14 +287,22 @@ def main() -> int:
     presentation_cells = [list(reversed(row)) for row in construction_cells]
     palette = {row["code"]: hex_rgb(row["hex_screen_reference"]) for row in payload["colors"]}
     presentation_hash = verify_presentation_pattern(directory, presentation_cells, palette)
-    background = load_background(args.background)
+    scene_background = load_background(args.background)
+    clean_background = product_background(CANVAS_SIZE)
     output = args.output_directory or directory
     output.mkdir(parents=True, exist_ok=True)
     for finish in FINISHES:
-        render_finish(background, presentation_cells, palette, finish).save(
-            output / f"effect-{finish}.png",
-            quality=96,
+        product = render_finish(
+            clean_background, presentation_cells, palette, finish, scene=False
         )
+        scene = render_finish(
+            scene_background, presentation_cells, palette, finish, scene=True
+        )
+        product.save(output / f"product-{finish}.png", quality=96)
+        scene.save(output / f"scene-{finish}.png", quality=96)
+        # Backward-compatible alias. New deliveries must present product-* and
+        # scene-* as two distinct output layers.
+        scene.save(output / f"effect-{finish}.png", quality=96)
 
     white_cells = [
         [y + 1, x + 1, code]
@@ -296,7 +325,10 @@ def main() -> int:
         "white_cell_count": len(white_cells),
         "white_cells_row_col_code": white_cells,
         "all_finishes_use_identical_cell_map": True,
+        "all_product_and_scene_variants_use_identical_cell_map": True,
         "all_finishes_preserve_every_white_highlight_cell": True,
+        "isolated_product_set_complete": True,
+        "photographic_scene_set_complete": True,
         "one_bead_one_base_color": True,
         "note": "Lighting and same-hue microtexture may change brightness, but no cell borrows a neighbour hue or changes its MARD assignment.",
     }

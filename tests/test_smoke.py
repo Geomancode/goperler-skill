@@ -82,30 +82,32 @@ def main() -> int:
             assert audit["ok"] is True
             assert audit["presentation_matches_input_direction"] is True
             assert audit["all_finishes_preserve_every_white_highlight_cell"] is True
+            assert audit["all_product_and_scene_variants_use_identical_cell_map"] is True
+            assert audit["isolated_product_set_complete"] is True
+            assert audit["photographic_scene_set_complete"] is True
             assert audit["white_cell_count"] > 0
-            for finish_name in (
-                "effect-standard-hole.png",
-                "effect-full-fuse.png",
-                "effect-towel.png",
-                "effect-textured-mesh.png",
-            ):
-                with Image.open(output / finish_name) as effect:
-                    assert effect.size == (1200, 1200)
+            for prefix in ("product", "scene", "effect"):
+                for finish in ("standard-hole", "full-fuse", "towel", "textured-mesh"):
+                    with Image.open(output / f"{prefix}-{finish}.png") as effect:
+                        assert effect.size == (1200, 1200)
 
-            finish_sheet = output / "effect-preview.png"
-            subprocess.run(
-                [
-                    sys.executable,
-                    str(ROOT / "scripts" / "make_finish_contact_sheet.py"),
-                    str(output),
-                    str(finish_sheet),
-                ],
-                check=True,
-                capture_output=True,
-                text=True,
-            )
-            with Image.open(finish_sheet) as finish_sheet_image:
-                assert finish_sheet_image.size == (1896, 2036)
+            for kind in ("product", "scene"):
+                finish_sheet = output / f"{kind}-preview.png"
+                subprocess.run(
+                    [
+                        sys.executable,
+                        str(ROOT / "scripts" / "make_finish_contact_sheet.py"),
+                        str(output),
+                        str(finish_sheet),
+                        "--kind",
+                        kind,
+                    ],
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                )
+                with Image.open(finish_sheet) as finish_sheet_image:
+                    assert finish_sheet_image.size == (1896, 2036)
 
         comparison = temp / "size-comparison.png"
         subprocess.run(
@@ -122,6 +124,25 @@ def main() -> int:
         )
         with Image.open(comparison) as comparison_image:
             assert comparison_image.size == (2330, 1255)
+
+        for source_name in ("product-preview.png", "scene-preview.png"):
+            layered_comparison = temp / f"{source_name.removesuffix('.png')}-comparison.png"
+            subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "scripts" / "make_size_comparison.py"),
+                    str(outputs[52]),
+                    str(outputs[78]),
+                    str(layered_comparison),
+                    "--source-name",
+                    source_name,
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            with Image.open(layered_comparison) as comparison_image:
+                assert comparison_image.size == (2330, 1255)
 
         profile_source = temp / "profile-source.png"
         profile_output = temp / "profile-output"

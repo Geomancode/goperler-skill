@@ -76,7 +76,7 @@ For a true left-facing profile, replace `--portrait-view front` with `--portrait
 
 For a pure back view use `--portrait-view back`, omit `--face-box`, and optionally provide `--head-box`. Back mode protects the crown/hair silhouette, shoulder line, clothing back, pose, and signature objects without inventing facial features.
 
-## Multi-size effect images
+## Multi-size product and scene images
 
 Every validated directory first receives deterministic `bead-layout-preview.png` plus `presentation-pattern.png`. Construction files are already mirrored from the input; `presentation-pattern.png` mirrors them once more and therefore matches the input photograph's direction. If a photographic plate is wanted, generate only an empty hand/craft-table background. AI must never redraw the bead subject.
 
@@ -85,24 +85,29 @@ python scripts/render_exact_effects.py output-52-portrait --background empty-han
 python scripts/render_exact_effects.py output-78-portrait --background empty-hand-background.png
 ```
 
-This creates `effect-standard-hole.png`, `effect-full-fuse.png`, `effect-towel.png`, `effect-textured-mesh.png`, and `effect-color-audit.json`. All four use the same presentation cell matrix. A bead body remains one solid MARD base color; holes and brightness-only reflections do not authorize split-color plastic. White hair and eye-highlight cells are mandatory in every finish. Then assemble each size's four finishes and create the labelled size comparison:
+This creates two separate four-image sets: clean `product-*` finished-product images on a neutral studio card, and photographic `scene-*` hand/workspace mockups. It also creates backward-compatible `effect-*` scene aliases and `effect-color-audit.json`. All eight new outputs use the same presentation cell matrix. A bead body remains one solid MARD base color; holes and brightness-only reflections do not authorize split-color plastic. White hair and eye-highlight cells are mandatory in every image.
 
 ```powershell
-python scripts/make_finish_contact_sheet.py output-52-portrait output-52-portrait/effect-preview.png
-python scripts/make_finish_contact_sheet.py output-78-portrait output-78-portrait/effect-preview.png
+python scripts/make_finish_contact_sheet.py output-52-portrait output-52-portrait/product-preview.png --kind product
+python scripts/make_finish_contact_sheet.py output-52-portrait output-52-portrait/scene-preview.png --kind scene
+python scripts/make_finish_contact_sheet.py output-78-portrait output-78-portrait/product-preview.png --kind product
+python scripts/make_finish_contact_sheet.py output-78-portrait output-78-portrait/scene-preview.png --kind scene
 ```
 
 ```powershell
-python scripts/make_size_comparison.py output-52-portrait output-78-portrait size-comparison.png
+python scripts/make_size_comparison.py output-52-portrait output-78-portrait product-size-comparison.png --source-name product-preview.png
+python scripts/make_size_comparison.py output-52-portrait output-78-portrait scene-size-comparison.png --source-name scene-preview.png
 ```
 
-Deliver all three visual files:
+Deliver all six summary visuals:
 
-- `output-52-portrait/effect-preview.png`
-- `output-78-portrait/effect-preview.png`
-- `size-comparison.png`
+- both sizes' `grid.png`
+- both sizes' `product-preview.png`
+- both sizes' `scene-preview.png`
+- `product-size-comparison.png`
+- `scene-size-comparison.png`
 
-The eight finish images must be separate size/style results. Never rescale one mockup to represent the other board size. Reject any result that is not the full horizontal mirror of the construction grid, does not return to the input direction, loses a white highlight, or contains a mixed-color bead body.
+The product and scene sets must remain distinct. Never substitute a hand-held scene for the clean finished-product view, or omit the scene after supplying the clean product. Never rescale one size to represent the other. Reject any result that is not the full horizontal mirror of the construction grid, does not return to the input direction, loses a white highlight, or contains a mixed-color bead body.
 
 ## Fake checkerboard cleanup
 

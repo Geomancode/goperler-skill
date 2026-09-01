@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble the four required size-specific finish mockups into one sheet."""
+"""Assemble one four-finish product or scene set into a contact sheet."""
 
 from __future__ import annotations
 
@@ -10,10 +10,10 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 
 FINISHES = (
-    ("effect-standard-hole.png", "Standard holes"),
-    ("effect-full-fuse.png", "Full fuse"),
-    ("effect-towel.png", "Towel texture"),
-    ("effect-textured-mesh.png", "Textured mesh"),
+    ("standard-hole", "Standard holes"),
+    ("full-fuse", "Full fuse"),
+    ("towel", "Towel texture"),
+    ("textured-mesh", "Textured mesh"),
 )
 
 
@@ -21,6 +21,12 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("output_directory", type=Path)
     parser.add_argument("destination", type=Path)
+    parser.add_argument(
+        "--kind",
+        choices=("product", "scene", "effect"),
+        default="effect",
+        help="Filename prefix to assemble; effect is the legacy scene alias.",
+    )
     return parser.parse_args()
 
 
@@ -37,7 +43,8 @@ def main() -> int:
     except OSError:
         font = ImageFont.load_default()
 
-    for index, (filename, label) in enumerate(FINISHES):
+    for index, (slug, label) in enumerate(FINISHES):
+        filename = f"{args.kind}-{slug}.png"
         source = args.output_directory / filename
         if not source.exists():
             raise FileNotFoundError(source)

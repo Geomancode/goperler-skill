@@ -1,6 +1,6 @@
 # Render a Photographed Finished Fuse-Bead Craft
 
-Use this stage after every requested 52×52 or 78×78 MARD pattern has passed deterministic validation. Every size receives four finished-product views plus `effect-preview.png`, a 2×2 contact sheet of those views. The photos are synthetic presentation imagery; `pattern.png`, `grid.csv`, and `color-counts.csv` remain authoritative.
+Use this stage after every requested 52×52 or 78×78 MARD pattern has passed deterministic validation. Every size receives two separate four-image sets: clean finished-product views and photographic scene mockups. The scene images are synthetic presentation imagery; `pattern.png`, `grid.csv`, and `color-counts.csv` remain authoritative.
 
 ## Input roles
 
@@ -25,14 +25,19 @@ Output intent: an empty photographic plate only; the exact bead subject will be 
 
 ## Required finish set
 
-Generate these four views independently for every requested board size. Their grid, outline, palette assignment, orientation, and bead count must be identical; only the surface finish and scene may change.
+Generate these four finishes independently for every requested board size. Their grid, outline, palette assignment, orientation, and bead count must be identical.
 
-1. `effect-standard-hole.png` — regular light/medium fuse; round central holes remain clearly open.
-2. `effect-full-fuse.png` — flat no-hole face; bead boundaries remain faintly readable, but holes are closed and the surface is smooth rather than liquid or resin-like.
-3. `effect-towel.png` — true towel-ironed face with a continuous, hole-free, extremely short irregular fiber nap; do not replace it with generic embossing or change the bead colors.
-4. `effect-textured-mesh.png` — bath-towel/glitter-mesh-style embossed face with a restrained, regular fine texture; do not add glitter colors unless the inventory explicitly contains a glitter finish.
+1. `standard-hole` — regular light/medium fuse; round central holes remain clearly open.
+2. `full-fuse` — flat no-hole face; bead boundaries remain faintly readable, but holes are closed and the surface is smooth rather than liquid or resin-like.
+3. `towel` — true towel-ironed face with a continuous, hole-free, extremely short irregular fiber nap; do not replace it with generic embossing or change the bead colors.
+4. `textured-mesh` — bath-towel/glitter-mesh-style embossed face with a restrained, regular fine texture; do not add glitter colors unless the inventory explicitly contains a glitter finish.
 
-Assemble the four labelled results into `effect-preview.png`. Labels belong in the contact-sheet margin, never on the craft. Do not use one finish as a resized or filtered substitute for another.
+Export every finish in two distinct presentation layers:
+
+1. `product-*.png` — clean, unobstructed finished product centered on a restrained neutral studio card. No hand, bead tray, craft room, source scenery, text, or decorative prop may compete with the object.
+2. `scene-*.png` — the exact same finished product composited into a photographic hand/workspace setting. The cell map, colors, white highlights, scale-specific detail, and direction must not change.
+
+Assemble the clean products into `product-preview.png` and the scenes into `scene-preview.png`. Labels belong in contact-sheet margins, never on the craft. Do not use one finish as a resized or filtered substitute for another.
 
 For `effect-towel.png`, model 毛巾烫 as a hole-free fused face that was softened against a dry cotton terry towel and peeled away. The result is continuous matte plastic with a dense, extremely short, irregular fiber nap: subtly flocked or plush at macro distance, with occasional tiny uneven lint tufts and a very slight fuzzy silhouette halo. At normal distance, the original stepped color blocks remain crisp. This is a surface nap, not an emboss. Reject worm-like grooves, pebble or bubble bumps, donut rings, regular mesh, waffle diamonds, open holes, glossy candy beads, felt fabric replacement, or long hair-like fibers. Every microscopic fiber over a cell inherits that cell's single MARD color; never let pale lint contaminate dark regions or soften a color boundary.
 
@@ -49,7 +54,7 @@ For `effect-towel.png`, model 毛巾烫 as a hole-free fused face that was softe
 
 1. Generate at most an empty photographic background plate with the built-in image tool. Never include the bead subject in that request.
 2. Run `python scripts/render_exact_effects.py OUTPUT_DIRECTORY --background BACKGROUND.png` separately for every requested size.
-3. Require `effect-color-audit.json.ok: true`, `all_finishes_preserve_every_white_highlight_cell: true`, and `presentation_matches_input_direction: true`.
+3. Require `effect-color-audit.json.ok: true`, `all_product_and_scene_variants_use_identical_cell_map: true`, `all_finishes_preserve_every_white_highlight_cell: true`, and `presentation_matches_input_direction: true`.
 4. Never derive the 78×78 subject by resizing the 52×52 subject or vice versa.
 
 ## Rejection checks
@@ -68,4 +73,4 @@ Reject and regenerate if any condition holds:
 - New colors, writing, accessories, holes, limbs, or characters appear.
 - The object looks physically impossible to fuse or hang.
 
-When delivering, state explicitly that `effect-preview.png` is a generated presentation mockup and direct construction back to `grid.png`, `grid.csv`, and `color-counts.csv`. Call `bead-layout-preview.png` the deterministic engineering preview, not the finished-product effect.
+When delivering, identify `product-preview.png` as the clean finished-product sheet and `scene-preview.png` as the synthetic photographic scene sheet. Direct construction back to `grid.png`, `grid.csv`, and `color-counts.csv`. Call `bead-layout-preview.png` the deterministic engineering preview, not either finished presentation layer.
