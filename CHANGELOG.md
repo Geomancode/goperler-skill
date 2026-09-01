@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 - 2026-09-01
+
+- Added `--portrait-view front|profile-left|profile-right`.
+- Added single-visible-eye semantic protection, catchlight placement, and profile-specific validation.
+- Prevented profile portraits from inventing or requiring a second frontal eye from hair or shadow.
+- Added profile-aware face-width and head/body validation while preserving the existing frontal-pair rules.
+
 ## 1.1.0 - 2026-09-01
 
 - Added mandatory `effect-preview.png` generation for every 52×52 and 78×78 output.

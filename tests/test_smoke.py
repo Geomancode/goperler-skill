@@ -74,6 +74,54 @@ def main() -> int:
         )
         with Image.open(comparison) as comparison_image:
             assert comparison_image.size == (2330, 1255)
+
+        profile_source = temp / "profile-source.png"
+        profile_output = temp / "profile-output"
+        profile = Image.new("RGBA", (160, 180), (0, 0, 0, 0))
+        profile_draw = ImageDraw.Draw(profile)
+        profile_draw.ellipse((18, 8, 140, 130), fill=(92, 35, 32, 255))
+        profile_draw.polygon(
+            [(30, 35), (82, 35), (82, 96), (65, 110), (40, 96), (25, 78), (34, 70)],
+            fill=(245, 190, 145, 255),
+        )
+        profile_draw.ellipse((48, 52, 66, 69), fill=(245, 240, 220, 255))
+        profile_draw.ellipse((51, 54, 62, 68), fill=(38, 22, 18, 255))
+        profile_draw.line((45, 47, 65, 46), fill=(55, 28, 24, 255), width=3)
+        profile_draw.line((30, 80, 40, 81), fill=(170, 75, 83, 255), width=3)
+        profile_draw.polygon([(58, 100), (130, 96), (144, 178), (48, 178)], fill=(235, 190, 38, 255))
+        profile_draw.rectangle((32, 110, 66, 165), fill=(245, 190, 145, 255))
+        profile_draw.rectangle((25, 126, 55, 146), fill=(251, 248, 238, 255))
+        profile.save(profile_source)
+        subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "scripts" / "make_bead_pattern.py"),
+                str(profile_source),
+                str(profile_output),
+                "--grid-size",
+                "52",
+                "--subject-mode",
+                "cutout",
+                "--design-mode",
+                "portrait-cartoon",
+                "--portrait-view",
+                "profile-left",
+                "--face-box",
+                "20,20,80,90",
+                "--max-colors",
+                "12",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        profile_summary = json.loads((profile_output / "summary.json").read_text(encoding="utf-8"))
+        assert profile_summary["ok"] is True
+        assert profile_summary["portrait_view"] == "profile-left"
+        profile_features = [anchor["feature"] for anchor in profile_summary["feature_anchors"]]
+        assert profile_features.count("visible_eye_highlight") == 1
+        assert "left_eye_highlight" not in profile_features
+        assert "right_eye_highlight" not in profile_features
     print("Smoke test passed.")
     return 0
 

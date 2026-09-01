@@ -33,6 +33,7 @@ When both supported sizes are requested, repeat deterministic generation once fo
 | `--subject-mode cutout|keep` | Use transparent subject only or keep the rectangular image. |
 | `--mask PATH` | External white-subject/black-background mask. |
 | `--face-box X,Y,W,H` | Face box in original-source coordinates. |
+| `--portrait-view front|profile-left|profile-right` | Face direction. Profile modes validate only the anatomically visible eye. |
 | `--focus-box X,Y,W,H` | Protected accessory or gesture box; repeatable. |
 | `--focus-weight N` | Priority of protected regions, usually 5–8. |
 | `--accent-color #RRGGBB` | Protect an iconic color. |
@@ -55,6 +56,7 @@ python scripts/make_bead_pattern.py source.png output-52 `
 ```powershell
 python scripts/make_bead_pattern.py q-master.png output-52-portrait `
   --grid-size 52 --subject-mode cutout --design-mode portrait-cartoon `
+  --portrait-view front `
   --face-box X,Y,W,H --focus-box X,Y,W,H --focus-weight 8 `
   --max-colors 30 --exact-colors --require-white-beads
 ```
@@ -64,9 +66,12 @@ python scripts/make_bead_pattern.py q-master.png output-52-portrait `
 ```powershell
 python scripts/make_bead_pattern.py q-master.png output-78-portrait `
   --grid-size 78 --subject-mode cutout --design-mode portrait-cartoon `
+  --portrait-view front `
   --face-box X,Y,W,H --focus-box X,Y,W,H --focus-weight 8 `
   --max-colors 40 --exact-colors --require-white-beads
 ```
+
+For a true left-facing profile, replace `--portrait-view front` with `--portrait-view profile-left`; use `profile-right` for its mirror. Profile mode uses one visible-eye catchlight and does not invent a second frontal eye.
 
 ## Multi-size effect images
 

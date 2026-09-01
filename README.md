@@ -23,8 +23,9 @@
 - 默认使用 `portrait-cartoon`：先获得经过审美设计的透明 Q 版母图，再确定性映射到拼豆网格。
 - 头部适度放大，半身人物的头/发区域通常占已用网格约 45%–58%，但必须保留肩、躯干、手势、服装和关键物件。
 - 五官不是从照片机械缩小，而是在网格上重新组织为清晰的眼、眉、鼻、嘴结构。
-- 52×52 每只眼睛只放置 **1 颗同向、同行的瞳孔左下高光豆**，禁止向鼻侧镜像，避免斗鸡眼和白色竖条。
-- 78×78 每只眼睛使用瞳孔内部的紧凑 2×2 白色高光组。
+- 52×52 每只可见眼睛只放置 **1 颗瞳孔内高光豆**；正脸双眼必须同向、同行，避免斗鸡眼和白色竖条。
+- 78×78 每只可见眼睛使用瞳孔内部的紧凑 2×2 白色高光组。
+- 真侧脸可使用 `--portrait-view profile-left|profile-right`：只保护和验证照片中实际可见的一只眼睛，不从头发或阴影中伪造第二只正脸眼睛。
 - 不允许随机肤色噪点、连续渐变、厚重黑框、错位眼睛或缺失的白色衣物区域。
 
 完整运行规范见 [SKILL.md](SKILL.md)，设计原则见 [docs/DESIGN_RULES.md](docs/DESIGN_RULES.md)。
@@ -84,6 +85,7 @@ python scripts/make_bead_pattern.py q-master.png output-52 `
   --grid-size 52 `
   --subject-mode cutout `
   --design-mode portrait-cartoon `
+  --portrait-view front `
   --face-box X,Y,W,H `
   --focus-box X,Y,W,H `
   --focus-weight 8 `

@@ -39,7 +39,7 @@ For every photographed person, use an image-generation/editing pass before deter
 
 1. Create a genuinely transparent isolated character master. Verify an actual alpha channel; reject a painted checkerboard, white rectangle, halo, or shadow posing as transparency.
 2. Preserve identity, pose, head tilt, shoulder line, arm/hand placement, hair length, clothing silhouette, skin family, face direction, and signature objects. Rebuild the proportions, not the pose: do not replace the source gesture with a generic front-facing doll.
-3. Build the reference-style anime-Q hierarchy: a moderately enlarged elegant head; two large, paired almond-shaped eyes with lashes, sclera, pupils, warm irises, and highlights; separated brows; a tiny nose cue; a small attractive mouth; a clean jaw; and coherent bangs/hair masses. Use the simpler bead-icon face only in the opt-in `portrait-pose` mode.
+3. Build the reference-style anime-Q hierarchy: a moderately enlarged elegant head; for frontal and three-quarter faces, two large paired almond-shaped eyes with lashes, sclera, pupils, warm irises, and highlights; for a true profile, one anatomically visible eye with the same internal construction and no invented frontal second eye; separated brows, a tiny nose cue, a small attractive mouth, a clean jaw, and coherent bangs/hair masses. Use the simpler bead-icon face only in the opt-in `portrait-pose` mode.
 4. Use broad flat color families and clean silhouette boundaries. Design the face completely in this prepass: keep the approved eye shapes, pupils, highlights, brows, nose cue, mouth, and jaw as coherent low-detail planes that survive the requested grid reduction. Use a small controlled skin family rather than noisy photographic shading. Avoid skin texture, random speckles, glow, scenery, and text.
 5. Keep the head around 38–50% of occupied character height for a half-body composition. Preserve enough shoulder, torso, arm, hand, garment, and prop area that the pose remains the second reading after the face. Reject a generic doll pose, giant bobble head, tiny stick body, merely enlarged photographic face, or generic emoji face.
 
@@ -82,6 +82,7 @@ The final hierarchy should read at three viewing distances: expressive eyes and 
    - choose `portrait-pose` only when the user explicitly requests natural proportions or rejects Q/chibi anatomy;
    - crop away low-priority legs, empty space, or scenery with `--source-crop` when a full figure would make the face narrower than 12 cells;
    - locate the facial core and pass `--face-box x,y,width,height` when automatic detection is uncertain;
+   - pass `--portrait-view profile-left` or `--portrait-view profile-right` for a true side profile; keep the default `front` for frontal and ordinary three-quarter faces;
    - in `portrait-pose`, target a facial-core width of at least 10 cells and prefer 11–15; do not sacrifice the body pose merely to reach a larger face;
    - in anime-Q modes, target a facial-core width of 18–24 cells on 52×52 or 27–36 on 78×78; reject below 16 or 24 respectively;
    - always use explicit head/body scaling in `portrait-q`; never use those flags in the natural-proportion `portrait-pose` exception;
@@ -157,6 +158,7 @@ For a pre-art-directed transparent chibi master:
 ```powershell
 python scripts/make_bead_pattern.py CARTOON_MASTER OUTPUT_DIRECTORY `
   --grid-size 52 --subject-mode cutout --design-mode portrait-cartoon `
+  --portrait-view front `
   --face-box X,Y,W,H --focus-box X,Y,W,H --focus-weight 8 `
   --accent-color "#E31B23" --max-colors 16
 ```
@@ -169,6 +171,7 @@ python scripts/make_bead_pattern.py CARTOON_MASTER OUTPUT_DIRECTORY `
 - Focus regions are not merely color-weighted: their outer shape and body attachment must remain legible after compression.
 - Weighted MARD selection gives facial features, significant edges, focus boxes, and accent colors more influence than low-detail fill.
 - In `portrait-cartoon`, treat the approved art-direction master as authoritative. Preserve its facial pixels through semantic weighting and MARD mapping; never flatten the face or procedurally redraw its eyes, brows, nose, or mouth.
+- Respect face direction. `--portrait-view front` protects and validates a paired-eye composition. `profile-left` and `profile-right` protect only the one anatomically visible eye, use a profile-appropriate face-width threshold, and must never synthesize or validate a second frontal eye from hair or shadow.
 - Preserve visible eye light as part of that authority. After mapping, detect each dark pupil as a connected component before placing any highlight bead. For 52×52, use exactly one T1/near-white bead per eye in the pupil's lower-left quadrant, with both beads on the same global row and the same global side; do not mirror them toward the nose and do not add a second white or transition bead. This prevents a white bar and cross-eyed appearance at the smaller scale. For 78×78, keep exactly four T1/near-white cells in a compact 2×2 block per eye. Anchor every motif to the actual pupil boundary and keep it separated from the sclera whenever geometry permits. Never place a light on skin, brow, hair, sclera, or outside the pupil; do not enlarge the eye, add a black frame, or shift its baseline. Use an eye-style reference only for this dark-pupil/highlight relationship, never for identity, hair, pose, clothing, or composition.
 - In `portrait-q` fallback, explicitly reserve a clean light sclera color and a muted rose mouth color so large hair or clothing masses cannot crowd essential facial colors out of the limited palette.
 - Spend explicitly requested extra colors on coherent hair, clothing, skin-edge, and signature-object planes. In `portrait-cartoon`, use up to six coherent skin-related colors and eighteen face-box colors at a 20-color ceiling. A requested 52×52/30-color version may use up to eight coherent skin colors and twenty-six face-box colors; a detailed 78×78/40-color version may use up to twelve coherent skin colors and thirty-four face-box colors because that box includes surrounding hair. Accept these higher limits only when the preview shows continuous intentional planes rather than isolated skin speckles. Never introduce dithering merely to consume the allowance.
@@ -190,6 +193,7 @@ Reject and revise a portrait if any condition fails:
 - The person cannot be recognized as a face-bearing character at the size of `distance-preview.png`.
 - In `portrait-pose`, either dark vertical eye disappears, the cheek blocks are unbalanced, or face details compete with the silhouette.
 - The eyes occupy different rows, have unequal cell counts or shapes, are not mirrored around the facial centerline, or either eye touches a dark hair/shadow cell and visually changes width.
+- For a profile, the visible eye is missing or unclear, a second frontal eye has been invented, or a dark hair/brow component has been mistaken for a second pupil. Paired-eye symmetry tests do not apply to a declared profile.
 - In `portrait-q`, either eye lacks a readable high-contrast cluster, the pair is not aligned as one designed unit, or either eye merges into hair/eyebrows.
 - In `portrait-cartoon`, palette mapping changes the approved eye shape, replaces it with a fixed black rectangle/ring, produces a mask/goggle impression, loses either pupil/highlight relationship, or makes the face less attractive than the art-direction master.
 - Either eye lacks the exact scale-specific reference highlight (one lower-left white bead on 52×52, or an inner white 2×2 group on 78×78), the 52×52 highlights are mirrored toward the nose, occupy different rows, contain extra white/transition beads, or become a white bar, the 78×78 eyes receive unequal highlight counts or relative layouts, the group merges into the sclera, or a highlight lands outside its detected dark pupil component.
@@ -219,7 +223,7 @@ Require all of the following:
 - Every non-empty cell uses a code present in the chosen palette.
 - Per-color counts sum to the occupied-cell count and fit the requested board.
 - White/light subject cells are opaque and have MARD codes; transparent empty cells have no codes and appear as gray checkerboard cells in the construction preview.
-- `portrait-cartoon` eye-highlight anchors use the exact scale-specific motif: on 52×52, one lower-left T1/near-white cell per eye with a shared global row and side; on 78×78, four inner T1/near-white cells in a 2×2 group per eye. Every anchor lies inside its recorded pupil box, and the pair shares one normalized motif without nose-side mirroring.
+- `portrait-cartoon` eye-highlight anchors use the exact scale-specific motif: on 52×52, one lower-left T1/near-white cell per visible eye; on 78×78, four inner T1/near-white cells in a 2×2 group per visible eye. Every anchor lies inside its recorded pupil box. Frontal pairs additionally share one normalized motif and global side without nose-side mirroring; a declared profile validates only its single visible eye.
 - PNG, CSV, JSON, legend, and counts agree.
 - No half-transparent construction cell exists; source files are never overwritten.
 - Any optional generated craft photo preserves the validated silhouette, pose, eye alignment, signature-object relationship, and dominant color blocks; it is never used to validate bead counts or MARD codes.

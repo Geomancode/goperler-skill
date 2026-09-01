@@ -72,6 +72,12 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--face-box", type=parse_box, help="Source-image face box: x,y,width,height")
     parser.add_argument(
+        "--portrait-view",
+        choices=("front", "profile-left", "profile-right"),
+        default="front",
+        help="Facial view for portrait validation and catchlights; profile-left/right preserves one visible eye",
+    )
+    parser.add_argument(
         "--focus-box",
         type=parse_box,
         action="append",
@@ -614,6 +620,7 @@ def build_semantic_maps(
     accent_weight: float,
     focus_weight: float,
     design_mode: str,
+    portrait_view: str = "front",
 ) -> tuple[np.ndarray, np.ndarray, dict[str, np.ndarray], list[tuple[int, int, int, int]]]:
     weights = np.ones((GRID_SIZE, GRID_SIZE), dtype=np.float32)
     protected = np.zeros((GRID_SIZE, GRID_SIZE), dtype=bool)
@@ -641,16 +648,30 @@ def build_semantic_maps(
     if design_mode != "flat" and face_box:
         face = box_mask(face_box, padding=1) & occupied
         weights[face] += 7.0
-        features = {
-            "left_brow": feature_zone(face_box, 0.31, 0.33, 0.16, 0.07) & occupied,
-            "right_brow": feature_zone(face_box, 0.69, 0.33, 0.16, 0.07) & occupied,
-            "left_eye": feature_zone(face_box, 0.30, 0.48, 0.23, 0.22) & occupied,
-            "right_eye": feature_zone(face_box, 0.70, 0.48, 0.23, 0.22) & occupied,
-            "nose": feature_zone(face_box, 0.52, 0.68, 0.10, 0.14) & occupied,
-            "mouth": feature_zone(face_box, 0.50, 0.83, 0.25, 0.15) & occupied,
-            "left_cheek": feature_zone(face_box, 0.20, 0.64, 0.13, 0.12) & occupied,
-            "right_cheek": feature_zone(face_box, 0.80, 0.64, 0.13, 0.12) & occupied,
-        }
+        if portrait_view == "front":
+            features = {
+                "left_brow": feature_zone(face_box, 0.31, 0.33, 0.16, 0.07) & occupied,
+                "right_brow": feature_zone(face_box, 0.69, 0.33, 0.16, 0.07) & occupied,
+                "left_eye": feature_zone(face_box, 0.30, 0.48, 0.23, 0.22) & occupied,
+                "right_eye": feature_zone(face_box, 0.70, 0.48, 0.23, 0.22) & occupied,
+                "nose": feature_zone(face_box, 0.52, 0.68, 0.10, 0.14) & occupied,
+                "mouth": feature_zone(face_box, 0.50, 0.83, 0.25, 0.15) & occupied,
+                "left_cheek": feature_zone(face_box, 0.20, 0.64, 0.13, 0.12) & occupied,
+                "right_cheek": feature_zone(face_box, 0.80, 0.64, 0.13, 0.12) & occupied,
+            }
+        else:
+            facing_left = portrait_view == "profile-left"
+            eye_x = 0.44 if facing_left else 0.56
+            nose_x = 0.22 if facing_left else 0.78
+            mouth_x = 0.27 if facing_left else 0.73
+            cheek_x = 0.39 if facing_left else 0.61
+            features = {
+                "visible_brow": feature_zone(face_box, eye_x, 0.31, 0.20, 0.09) & occupied,
+                "visible_eye": feature_zone(face_box, eye_x, 0.48, 0.25, 0.23) & occupied,
+                "nose": feature_zone(face_box, nose_x, 0.67, 0.13, 0.16) & occupied,
+                "mouth": feature_zone(face_box, mouth_x, 0.82, 0.23, 0.16) & occupied,
+                "visible_cheek": feature_zone(face_box, cheek_x, 0.66, 0.18, 0.13) & occupied,
+            }
         for zone in features.values():
             weights[zone] += 11.0
             protected |= zone
@@ -953,6 +974,7 @@ def preserve_cartoon_eye_catchlights(
     palette: list[dict],
     feature_zones: dict[str, np.ndarray],
     face_box: tuple[int, int, int, int] | None,
+    portrait_view: str = "front",
 ) -> tuple[np.ndarray, list[dict]]:
     """Place reference-style white bead groups inside the detected pupils.
 
@@ -999,10 +1021,21 @@ def preserve_cartoon_eye_catchlights(
             found.append(component)
         return found
 
-    for feature, zone_name, center_ratio in (
-        ("left_eye_highlight", "left_eye", 0.30),
-        ("right_eye_highlight", "right_eye", 0.70),
-    ):
+    eye_specs = (
+        (
+            ("left_eye_highlight", "left_eye", 0.30),
+            ("right_eye_highlight", "right_eye", 0.70),
+        )
+        if portrait_view == "front"
+        else (
+            (
+                "visible_eye_highlight",
+                "visible_eye",
+                0.44 if portrait_view == "profile-left" else 0.56,
+            ),
+        )
+    )
+    for feature, zone_name, center_ratio in eye_specs:
         zone = feature_zones.get(zone_name)
         if zone is None:
             continue
@@ -1497,6 +1530,7 @@ def write_outputs(
         },
         "design": {
             "mode": args.design_mode,
+            "portrait_view": args.portrait_view,
             "head_scale": args.head_scale if args.design_mode == "portrait-q" else 1.0,
             "body_scale": args.body_scale if args.design_mode == "portrait-q" else 1.0,
             "body_height_scale": args.body_height_scale if args.design_mode == "portrait-q" else 1.0,
@@ -1571,6 +1605,7 @@ def write_outputs(
     scripted_face_mode = args.design_mode in ("portrait-pose", "portrait-q")
     chibi_face_mode = args.design_mode == "portrait-q"
     art_directed_face_mode = args.design_mode == "portrait-cartoon"
+    profile_face_mode = art_directed_face_mode and args.portrait_view != "front"
     pose_face_mode = args.design_mode == "portrait-pose"
     left_eye_cells = [
         (int(anchor["x"]), int(anchor["y"]))
@@ -1655,6 +1690,14 @@ def write_outputs(
         and right_preserved_eye["dark_y"] is not None
         and abs(left_preserved_eye["dark_y"] - right_preserved_eye["dark_y"]) <= 2.0
     )
+    profile_eye_x = 0.44 if args.portrait_view == "profile-left" else 0.56
+    visible_profile_eye = preserved_zone_stats(profile_eye_x, 0.48, 0.25, 0.23)
+    preserved_profile_eye_readable = bool(
+        visible_profile_eye["cells"] >= 4
+        and visible_profile_eye["colors"] >= 2
+        and visible_profile_eye["contrast"] >= 45
+        and visible_profile_eye["dark_y"] is not None
+    )
     art_directed_face_color_limit = (
         18 if args.max_colors <= 20 else (26 if args.max_colors <= 30 else 34)
     )
@@ -1664,11 +1707,13 @@ def write_outputs(
     required_eye_highlights = 1 if GRID_SIZE == 52 else 4
     left_highlight_codes = anchor_codes.get("left_eye_highlight", set())
     right_highlight_codes = anchor_codes.get("right_eye_highlight", set())
+    visible_highlight_codes = anchor_codes.get("visible_eye_highlight", set())
     expected_highlight_layout = "shared-lower-left-single" if GRID_SIZE == 52 else "inner-left-2x2"
-    highlight_feature_names = {
-        "left_eye_highlight",
-        "right_eye_highlight",
-    }
+    highlight_feature_names = (
+        {"visible_eye_highlight"}
+        if profile_face_mode
+        else {"left_eye_highlight", "right_eye_highlight"}
+    )
     eye_highlight_anchors = [
         anchor
         for anchor in feature_anchors
@@ -1717,7 +1762,12 @@ def write_outputs(
         "portrait_face_wide_enough": not portrait_face_mode
         or bool(
             face_width
-            and face_width >= (10 if pose_face_mode else (24 if GRID_SIZE == 78 else 16))
+            and face_width
+            >= (
+                (18 if GRID_SIZE == 78 else 12)
+                if profile_face_mode
+                else (10 if pose_face_mode else (24 if GRID_SIZE == 78 else 16))
+            )
         ),
         "portrait_has_two_eye_anchors": not scripted_face_mode or {"left_eye", "right_eye"}.issubset(anchored),
         "portrait_eye_clusters_are_readable": not scripted_face_mode
@@ -1727,17 +1777,26 @@ def write_outputs(
         ),
         "portrait_eyes_are_pair_aligned": not scripted_face_mode or eye_pair_aligned,
         "portrait_cartoon_preserves_readable_source_eyes": not art_directed_face_mode
-        or preserved_eye_pair_readable,
+        or (preserved_profile_eye_readable if profile_face_mode else preserved_eye_pair_readable),
         "portrait_cartoon_has_balanced_white_eye_highlights": not art_directed_face_mode
         or (
-            anchor_counts["left_eye_highlight"] == required_eye_highlights
-            and anchor_counts["right_eye_highlight"] == required_eye_highlights
-            and anchor_counts["left_eye_highlight"] == anchor_counts["right_eye_highlight"]
-            and left_highlight_codes.issubset(white_codes)
-            and right_highlight_codes.issubset(white_codes)
-            and highlight_layout_is_reference_style
-            and highlight_pair_aligned
-            and highlight_is_lower_left_at_52
+            (
+                anchor_counts["visible_eye_highlight"] == required_eye_highlights
+                and visible_highlight_codes.issubset(white_codes)
+                and highlight_layout_is_reference_style
+                and highlight_is_lower_left_at_52
+            )
+            if profile_face_mode
+            else (
+                anchor_counts["left_eye_highlight"] == required_eye_highlights
+                and anchor_counts["right_eye_highlight"] == required_eye_highlights
+                and anchor_counts["left_eye_highlight"] == anchor_counts["right_eye_highlight"]
+                and left_highlight_codes.issubset(white_codes)
+                and right_highlight_codes.issubset(white_codes)
+                and highlight_layout_is_reference_style
+                and highlight_pair_aligned
+                and highlight_is_lower_left_at_52
+            )
         ),
         "portrait_eyes_have_dark_pupils_and_light_sclera": not chibi_face_mode
         or (len(anchor_codes.get("left_eye", set())) >= 3 and len(anchor_codes.get("right_eye", set())) >= 3),
@@ -1774,7 +1833,9 @@ def write_outputs(
         or round(non_empty * 0.45) <= head_cell_count <= round(non_empty * 0.60),
         "portrait_cartoon_head_body_balance": args.design_mode != "portrait-cartoon"
         or (
-            round(non_empty * 0.40) <= head_cell_count <= round(non_empty * 0.60)
+            round(non_empty * (0.30 if profile_face_mode else 0.40))
+            <= head_cell_count
+            <= round(non_empty * 0.60)
             and body_cell_count >= max(180, round(non_empty * 0.40))
         ),
         "portrait_body_is_short_and_blocky": args.design_mode != "portrait-q"
@@ -1802,6 +1863,7 @@ def write_outputs(
         "max_delta_e00": round(float(np.max(quant_errors)), 3) if quant_errors else None,
         "cutout_method": cutout_method,
         "design_mode": args.design_mode,
+        "portrait_view": args.portrait_view,
         "target_face_width_cells": face_width,
         "face_region_color_count": face_region_color_count,
         "face_skin_color_count": face_skin_color_count,
@@ -1904,6 +1966,7 @@ def main() -> int:
         args.accent_weight,
         args.focus_weight,
         args.design_mode,
+        args.portrait_view,
     )
     palette = load_palette(args.palette)
     pixel_labs = rgb_to_lab(foreground_rgb)
@@ -1990,6 +2053,7 @@ def main() -> int:
             palette,
             feature_zones,
             layout.get("target_face_box"),
+            args.portrait_view,
         )
     else:
         feature_anchors = []
