@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.1
+
+- Corrected towel-ironing art direction from generic embossing to a hole-free, continuous, extremely short irregular fiber nap.
+- Added explicit rejection of worm-like grooves, pebble bumps, donut rings, regular mesh, glossy candy beads, and cross-cell lint contamination in towel-finish mockups.
+
 ## 1.5.0
 
 - Added deterministic `presentation-pattern.png` and `presentation-preview.png` exports as exact horizontal mirrors of the construction design.

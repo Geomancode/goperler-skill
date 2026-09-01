@@ -33,10 +33,12 @@ Generate these four views independently for every requested board size. Their gr
 
 1. `effect-standard-hole.png` — regular light/medium fuse; round central holes remain clearly open.
 2. `effect-full-fuse.png` — flat no-hole face; bead boundaries remain faintly readable, but holes are closed and the surface is smooth rather than liquid or resin-like.
-3. `effect-towel.png` — towel-iron face with a fine irregular cotton-fiber imprint and softly matte, slightly plush-looking texture; do not add actual fabric fibers or change the bead colors.
+3. `effect-towel.png` — true towel-ironed face with a continuous, hole-free, extremely short irregular fiber nap; do not replace it with generic embossing or change the bead colors.
 4. `effect-textured-mesh.png` — bath-towel/glitter-mesh-style embossed face with a restrained, regular fine texture; do not add glitter colors unless the inventory explicitly contains a glitter finish.
 
 Assemble the four labelled results into `effect-preview.png`. Labels belong in the contact-sheet margin, never on the craft. Do not use one finish as a resized or filtered substitute for another.
+
+For `effect-towel.png`, model 毛巾烫 as a hole-free fused face that was softened against a dry cotton terry towel and peeled away. The result is continuous matte plastic with a dense, extremely short, irregular fiber nap: subtly flocked or plush at macro distance, with occasional tiny uneven lint tufts and a very slight fuzzy silhouette halo. At normal distance, the original stepped color blocks remain crisp. This is a surface nap, not an emboss. Reject worm-like grooves, pebble or bubble bumps, donut rings, regular mesh, waffle diamonds, open holes, glossy candy beads, felt fabric replacement, or long hair-like fibers. Every microscopic fiber over a cell inherits that cell's single MARD color; never let pale lint contaminate dark regions or soften a color boundary.
 
 ## Mirror and one-bead-one-color contract
 
@@ -60,6 +62,7 @@ Reject and regenerate if any condition holds:
 - The silhouette, pose, head/body proportion, aligned eyes, signature object, or major color blocks differ materially from the validated pattern.
 - The craft is not the exact horizontal mirror of the construction grid.
 - Any bead body contains two palette colors, a split-color sector, a neighbouring color, or a painted facial mark. Reject even when the overall image looks attractive.
+- A towel-finish result reads as embossed grooves, bumpy melted beads, regular mesh, visible donut holes, or ordinary smooth full-fuse rather than a continuous short irregular fiber nap.
 - Beads look like large tiles, square pixels, LEGO studs, embroidery, resin, or a smooth 3D render.
 - The hand has implausible anatomy or scale, covers a key identity anchor, or becomes a second subject.
 - The background is pixelated, gridded, copied from the content photo, or sharper than the craft.
