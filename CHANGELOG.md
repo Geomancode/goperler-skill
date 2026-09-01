@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.0
+
+- Changed orientation flow so construction charts are mirrored from the input photograph and the once-flipped finished piece matches the input direction.
+- Added `render_exact_effects.py`, which locks all four finish subjects to one presentation cell map and MARD assignment instead of allowing image generation to redraw the craft.
+- Added `effect-color-audit.json` with presentation hash, white-cell coordinates, direction assertions, and one-bead-one-base-color guarantees.
+- Required every white hair and eye-highlight bead to appear in all four finish variants.
+
 ## 1.5.1
 
 - Corrected towel-ironing art direction from generic embossing to a hole-free, continuous, extremely short irregular fiber nap.

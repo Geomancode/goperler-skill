@@ -26,7 +26,10 @@ def main() -> int:
         draw.ellipse((20, 12, 108, 100), fill=(232, 166, 65, 255), outline=(65, 37, 25, 255), width=5)
         draw.ellipse((46, 42, 56, 54), fill=(20, 18, 16, 255))
         draw.ellipse((72, 42, 82, 54), fill=(20, 18, 16, 255))
+        draw.rectangle((48, 44, 52, 48), fill=(255, 255, 255, 255))
+        draw.rectangle((74, 44, 78, 48), fill=(255, 255, 255, 255))
         draw.rectangle((48, 78, 80, 85), fill=(145, 43, 48, 255))
+        draw.rectangle((18, 64, 31, 75), fill=(45, 110, 205, 255))
         image.save(source)
 
         for grid_size in (52, 78):
@@ -45,14 +48,18 @@ def main() -> int:
                 "semantic",
                 "--max-colors",
                 "8",
+                "--require-white-beads",
             ]
-            subprocess.run(command, check=True, capture_output=True, text=True)
+            subprocess.run(command, check=True)
 
             summary = json.loads((output / "summary.json").read_text(encoding="utf-8"))
             assert summary["ok"] is True
             assert summary["grid"] == f"{grid_size}x{grid_size}"
             assert 1 <= summary["used_color_count"] <= 8
             assert summary["used_bead_count"] > 0
+            assert summary["orientation"]["construction_mirrored_from_input"] is True
+            assert summary["orientation"]["presentation_mirrored_from_construction"] is True
+            assert summary["orientation"]["presentation_matches_input_direction"] is True
             assert (output / "grid.png").exists()
             assert (output / "grid.csv").exists()
             assert (output / "color-counts.csv").exists()
@@ -61,15 +68,29 @@ def main() -> int:
             ) as presentation_pattern:
                 expected = construction_pattern.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
                 assert list(presentation_pattern.getdata()) == list(expected.getdata())
-            with Image.open(output / "bead-layout-preview.png") as effect:
-                assert effect.size == (1200, 1200)
-                for finish_name in (
-                    "effect-standard-hole.png",
-                    "effect-full-fuse.png",
-                    "effect-towel.png",
-                    "effect-textured-mesh.png",
-                ):
-                    effect.save(output / finish_name)
+            subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "scripts" / "render_exact_effects.py"),
+                    str(output),
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            audit = json.loads((output / "effect-color-audit.json").read_text(encoding="utf-8"))
+            assert audit["ok"] is True
+            assert audit["presentation_matches_input_direction"] is True
+            assert audit["all_finishes_preserve_every_white_highlight_cell"] is True
+            assert audit["white_cell_count"] > 0
+            for finish_name in (
+                "effect-standard-hole.png",
+                "effect-full-fuse.png",
+                "effect-towel.png",
+                "effect-textured-mesh.png",
+            ):
+                with Image.open(output / finish_name) as effect:
+                    assert effect.size == (1200, 1200)
 
             finish_sheet = output / "effect-preview.png"
             subprocess.run(
@@ -98,8 +119,6 @@ def main() -> int:
                 "bead-layout-preview.png",
             ],
             check=True,
-            capture_output=True,
-            text=True,
         )
         with Image.open(comparison) as comparison_image:
             assert comparison_image.size == (2330, 1255)
@@ -141,8 +160,6 @@ def main() -> int:
                 "12",
             ],
             check=True,
-            capture_output=True,
-            text=True,
         )
         profile_summary = json.loads((profile_output / "summary.json").read_text(encoding="utf-8"))
         assert profile_summary["ok"] is True

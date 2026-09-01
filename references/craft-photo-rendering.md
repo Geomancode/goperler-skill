@@ -4,27 +4,23 @@ Use this stage after every requested 52×52 or 78×78 MARD pattern has passed de
 
 ## Input roles
 
-- Image 1 — validated `presentation-preview.png` or `presentation-pattern.png`: highest-priority geometry, silhouette, pose, viewing direction, applicable facial placement, signature objects, and dominant color blocks. This file is an exact horizontal mirror of the construction pattern and is the only allowed orientation for every finished-product image.
-- Image 2 — original content photograph: identity, pose, quantity relationships, hairstyle/fur, clothing, and accessory verification only. Do not copy its scenery.
-- Image 3 — optional real fuse-bead photo reference: material scale, visible holes, heat fusion, hand interaction, lighting, depth of field, and lifestyle background only. Never copy its person, clothing, palette, hand pose, or composition.
+- `pattern.json` and `presentation-pattern.png` are the only subject authority. Construction cells have already been horizontally mirrored from the input photograph. `presentation-pattern.png` mirrors them once more, so the finished piece matches the input direction.
+- The original content photograph is an identity and direction audit only. It is never a texture source for the bead object.
+- An optional real fuse-bead reference controls only hand scale, bead material, lighting, depth of field, and lifestyle background.
 
-If only the content photograph exists, first create and validate the deterministic pattern. Do not ask image generation to invent the construction design and the product photo in one uncontrolled step.
+Never ask image generation to redraw the bead character. It will vary white hair highlights, eye highlights, silhouette cells, and local colors across finishes. Use image generation only to make an **empty** hand/workspace background plate, then run `scripts/render_exact_effects.py` to composite the exact grid.
 
-## Normalized generation prompt
+## Background-plate generation prompt
 
 ```text
-Use case: product-mockup
-Asset type: synthetic finished-craft presentation photo
-Primary request: Photograph a real, newly completed flat fuse-bead charm that physically reproduces Image 1. Lock Image 1's stepped silhouette, pose, proportions, aligned facial features, quantity relationships, signature objects, and dominant MARD color blocks. Image 2 is identity/pose evidence only. If Image 3 exists, borrow only its bead material and casual phone-photography cues.
-Scene/backdrop: ordinary indoor craft setting with softly blurred bead trays, tools, furniture, or wood surface; the background is photographic and never converted into a bead grid.
-Subject: the single validated size-specific fuse-bead design, occupying most of the frame, held naturally from below or the side, pinched or supported. For a back view, show exactly the validated rear silhouette and never invent a face.
-Style/medium: photorealistic close-range phone photograph of a handmade fuse-bead object, not digital pixel art.
-Composition/framing: square 1:1, one image, close-up, full charm visible, sharp focus on the craft, natural hand scale and finger count, shallow depth of field.
-Lighting/mood: direct phone flash or bright indoor light; realistic plastic reflections, tiny cast shadows, mild phone noise, and uneven specular points.
-Materials/textures: dense fine grid of many small round thermoplastic fuse beads; each bead edge and central hole remains discernible; lightly heat-fused into a continuous but imperfect flat plane; stair-stepped one-bead edge, slight fusion variation, subtle side thickness. Use selective dark one-bead contours and compressed flat color steps, not continuous gradients.
-Constraints: preserve the exact subject design from Image 1; for people, preserve the validated oversized Q head and compressed short body rather than restoring natural adult anatomy. Preserve the declared view: paired aligned eyes for `front`, one visible eye for a profile, and no face for `back`. Retain 2–5 identity anchors; keep the signature object attached in the correct place; keep the craft sharply focused. Add glitter, pearl, transparent, or translucent sparkle only if explicitly requested or represented by the planned inventory.
-Avoid: large beads, coarse grid, fuzzy silhouette, overall blur, low-resolution mosaic, digital pixel art, vector art, cross-stitch, fabric, LEGO, resin acrylic, metal badge, 3D figurine, smooth curves replacing stepped edges, photorealistic skin or hair inside the bead object, continuous photographic shading, text, watermark, extra limbs, extra fingers, unrelated characters, second subject, copied reference composition, or a pixelated background.
-Output intent: a convincing synthetic photo of the physically buildable pattern, suitable for presentation but never for counting or construction.
+Use case: empty product-mockup background plate
+Asset type: square close-range phone photograph
+Primary request: Show a natural empty open palm or clear support area above an ordinary indoor craft table. Leave the central area unobstructed for later compositing. Do not create, draw, hold, or imply any fuse-bead object, character, charm, grid, logo, or text.
+Scene/backdrop: softly blurred bead trays, tweezers, furniture, or wood surface; photographic background, shallow depth of field.
+Composition/framing: square 1:1, close-up, natural hand scale and finger count, palm/support fully visible, no object covering the center.
+Lighting/mood: direct phone flash or bright indoor light, mild phone noise, realistic skin and tabletop shadows.
+Avoid: any bead character, pixel art, patterned object, extra fingers, text, watermark, copied content-photo scenery, or sharp competing background detail.
+Output intent: an empty photographic plate only; the exact bead subject will be composited deterministically afterward.
 ```
 
 ## Required finish set
@@ -42,18 +38,19 @@ For `effect-towel.png`, model 毛巾烫 as a hole-free fused face that was softe
 
 ## Mirror and one-bead-one-color contract
 
-- Construction files use the pegboard placement orientation. All finished-product images use `presentation-pattern.png`, which is the exact horizontal mirror. Never mirror only the face, accessory, writing, or one panel; mirror the complete occupied grid.
+- Construction files are the input photograph's complete horizontal mirror. All finished-product images use `presentation-pattern.png`, the second complete mirror, so the finished piece matches the input photograph. Never mirror only the face, accessory, writing, or one panel.
 - One occupied construction cell maps to one physical bead. The whole plastic wall of that bead uses exactly the single MARD color assigned to that cell.
 - A bead may have brightness-only shading, a specular highlight, a central hole, or an embossed surface. These optical effects must not create a second palette hue or a painted motif inside the bead body.
 - A dark hole is empty space seen through the bead, not a black sector painted on the plastic. Keep the hole centered and wholly enclosed by the bead wall in the standard-hole view.
 - Reject half-and-half beads, pie-slice color splits, black/white eye marks painted across a skin or hair bead, colored rims that borrow from a neighbour, and any bead whose body represents two cells. Eyes, highlights, mouth, and outlines must be built from whole separate beads.
-- At inspection zoom, trace every facial bead and every boundary bead back to exactly one cell in `presentation-pattern.png`. If the model cannot preserve this rule, regenerate; never describe the result as validated.
+- At inspection zoom, trace every facial bead, every white hair/eye highlight, and every boundary bead back to exactly one cell in `presentation-pattern.png`. The four finishes must share the same cell map and MARD assignment. If `effect-color-audit.json.ok` is not true, never describe the results as validated.
 
 ## Execution
 
-- Use the built-in image generation tool by default and create one square result per finish per size. Never derive the 78×78 effect by resizing the 52×52 image or vice versa.
-- If the user explicitly requires CLI/model control with `gpt-image-2`, follow the imagegen skill's fallback workflow; use one square image and final-quality settings. Do not imply that built-in mode exposes a model selector.
-- Iterate with one targeted correction at a time and repeat the locked invariants on every edit.
+1. Generate at most an empty photographic background plate with the built-in image tool. Never include the bead subject in that request.
+2. Run `python scripts/render_exact_effects.py OUTPUT_DIRECTORY --background BACKGROUND.png` separately for every requested size.
+3. Require `effect-color-audit.json.ok: true`, `all_finishes_preserve_every_white_highlight_cell: true`, and `presentation_matches_input_direction: true`.
+4. Never derive the 78×78 subject by resizing the 52×52 subject or vice versa.
 
 ## Rejection checks
 
@@ -61,6 +58,8 @@ Reject and regenerate if any condition holds:
 
 - The silhouette, pose, head/body proportion, aligned eyes, signature object, or major color blocks differ materially from the validated pattern.
 - The craft is not the exact horizontal mirror of the construction grid.
+- The craft does not match the input photograph's direction after that complete mirror.
+- A white hair highlight, eye catchlight, sclera cell, or other light construction cell is missing, added, or moved in any finish.
 - Any bead body contains two palette colors, a split-color sector, a neighbouring color, or a painted facial mark. Reject even when the overall image looks attractive.
 - A towel-finish result reads as embossed grooves, bumpy melted beads, regular mesh, visible donut holes, or ordinary smooth full-fuse rather than a continuous short irregular fiber nap.
 - Beads look like large tiles, square pixels, LEGO studs, embroidery, resin, or a smooth 3D render.

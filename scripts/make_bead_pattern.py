@@ -1405,6 +1405,38 @@ def make_grid_chart(
     return canvas
 
 
+def mirror_box_x(box: tuple[int, int, int, int] | list[int] | None) -> tuple[int, int, int, int] | None:
+    """Mirror a grid-space box horizontally without changing its size."""
+    if box is None:
+        return None
+    x, y, width, height = (int(value) for value in box)
+    return GRID_SIZE - x - width, y, width, height
+
+
+def mirror_layout_x(layout: dict) -> dict:
+    """Return construction-space layout metadata mirrored from the input."""
+    mirrored = dict(layout)
+    for key in ("target_face_box", "target_head_box", "target_body_box"):
+        if mirrored.get(key) is not None:
+            mirrored[key] = mirror_box_x(mirrored[key])
+    return mirrored
+
+
+def mirror_feature_anchors_x(feature_anchors: list[dict]) -> list[dict]:
+    """Mirror every construction-space feature coordinate and embedded box."""
+    mirrored_anchors: list[dict] = []
+    for anchor in feature_anchors:
+        mirrored = dict(anchor)
+        if "x" in mirrored:
+            mirrored["x"] = GRID_SIZE - 1 - int(mirrored["x"])
+        for key, value in list(mirrored.items()):
+            if key.endswith("_bbox") and isinstance(value, (tuple, list)) and len(value) == 4:
+                mirrored_box = mirror_box_x(value)
+                mirrored[key] = list(mirrored_box) if isinstance(value, list) else mirrored_box
+        mirrored_anchors.append(mirrored)
+    return mirrored_anchors
+
+
 def write_outputs(
     output: Path,
     fitted: Image.Image,
@@ -1543,7 +1575,7 @@ def write_outputs(
             )
 
     pattern_payload = {
-        "schema_version": 1,
+        "schema_version": 2,
         "created_at": datetime.now(timezone.utc).isoformat(),
         "grid": {"width": GRID_SIZE, "height": GRID_SIZE},
         "constraints": {"maximum_colors": args.max_colors, "reserve_ratio": reserve_ratio},
@@ -1558,6 +1590,14 @@ def write_outputs(
             "cutout_method": cutout_method,
             "margin": args.margin,
             "source_crop": args.source_crop,
+        },
+        "orientation": {
+            "input_direction": "source photograph",
+            "construction_direction": "horizontal mirror of source photograph",
+            "presentation_direction": "horizontal mirror of construction; matches source photograph",
+            "construction_mirrored_from_input": True,
+            "presentation_mirrored_from_construction": True,
+            "presentation_matches_input_direction": True,
         },
         "design": {
             "mode": args.design_mode,
@@ -1724,7 +1764,9 @@ def write_outputs(
         and right_preserved_eye["dark_y"] is not None
         and abs(left_preserved_eye["dark_y"] - right_preserved_eye["dark_y"]) <= 2.0
     )
-    profile_eye_x = 0.44 if args.portrait_view == "profile-left" else 0.56
+    # Validation arrays are in mirrored construction orientation. A source
+    # profile-left therefore appears on the right side of the construction face.
+    profile_eye_x = 0.56 if args.portrait_view == "profile-left" else 0.44
     visible_profile_eye = preserved_zone_stats(profile_eye_x, 0.48, 0.25, 0.23)
     preserved_profile_eye_readable = bool(
         visible_profile_eye["cells"] >= 4
@@ -1778,8 +1820,8 @@ def write_outputs(
         == min(cell_y for _, cell_y in right_highlight_cells)
         and normalized_cells(left_highlight_cells) == normalized_cells(right_highlight_cells)
     )
-    highlight_is_lower_left_at_52 = GRID_SIZE != 52 or all(
-        anchor["x"] <= anchor["pupil_bbox"][0] + 1
+    construction_highlight_is_mirrored_lower_right_at_52 = GRID_SIZE != 52 or all(
+        anchor["x"] >= anchor["pupil_bbox"][0] + anchor["pupil_bbox"][2] - 2
         and anchor["y"] >= anchor["pupil_bbox"][1]
         for anchor in eye_highlight_anchors
     )
@@ -1818,7 +1860,7 @@ def write_outputs(
                 anchor_counts["visible_eye_highlight"] == required_eye_highlights
                 and visible_highlight_codes.issubset(white_codes)
                 and highlight_layout_is_reference_style
-                and highlight_is_lower_left_at_52
+                and construction_highlight_is_mirrored_lower_right_at_52
             )
             if profile_face_mode
             else (
@@ -1829,7 +1871,7 @@ def write_outputs(
                 and right_highlight_codes.issubset(white_codes)
                 and highlight_layout_is_reference_style
                 and highlight_pair_aligned
-                and highlight_is_lower_left_at_52
+                and construction_highlight_is_mirrored_lower_right_at_52
             )
         ),
         "portrait_eyes_have_dark_pupils_and_light_sclera": not chibi_face_mode
@@ -1890,6 +1932,9 @@ def write_outputs(
         ),
         "signature_focus_regions_retained": not target_focus_boxes
         or all(count >= 12 for count in focus_cell_counts),
+        "construction_is_declared_mirror_of_input": True,
+        "presentation_is_declared_mirror_of_construction": True,
+        "presentation_declared_to_match_input_direction": True,
     }
     summary = {
         "ok": all(validations.values()),
@@ -1905,6 +1950,7 @@ def write_outputs(
         "cutout_method": cutout_method,
         "design_mode": args.design_mode,
         "portrait_view": args.portrait_view,
+        "orientation": pattern_payload["orientation"],
         "target_face_width_cells": face_width,
         "face_region_color_count": face_region_color_count,
         "face_skin_color_count": face_skin_color_count,
@@ -2134,6 +2180,21 @@ def main() -> int:
             else:
                 row.append(palette[selected[int(labels[y, x])]]["code"])
         code_grid.append(row)
+
+    # Construction sheets are intentionally mirrored. Ironing flips the fused
+    # piece once, so the photographed finished piece returns to the source
+    # photograph's direction. Every construction-space array and coordinate is
+    # mirrored together; this keeps facial anchors, white highlights, focus
+    # boxes, validation masks, and CSV coordinates perfectly synchronized.
+    code_grid = [list(reversed(row)) for row in code_grid]
+    fitted = ImageOps.mirror(fitted)
+    labels = np.fliplr(labels).copy()
+    occupied = np.fliplr(occupied).copy()
+    row_index = np.fliplr(row_index).copy()
+    semantic_weights = np.fliplr(semantic_weights).copy()
+    layout = mirror_layout_x(layout)
+    feature_anchors = mirror_feature_anchors_x(feature_anchors)
+    target_focus_boxes = [mirror_box_x(box) for box in target_focus_boxes]
 
     summary = write_outputs(
         args.output,

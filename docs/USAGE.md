@@ -78,7 +78,14 @@ For a pure back view use `--portrait-view back`, omit `--face-box`, and optional
 
 ## Multi-size effect images
 
-Every validated directory first receives deterministic `bead-layout-preview.png` plus `presentation-pattern.png`, an exact horizontal mirror of the construction design. Following `references/craft-photo-rendering.md`, generate four independent mirrored synthetic handheld results: `effect-standard-hole.png`, `effect-full-fuse.png`, `effect-towel.png`, and `effect-textured-mesh.png`. A bead body must remain one solid MARD color; holes and brightness-only reflections do not authorize split-color plastic. Assemble each size's four finishes, then create the labelled size comparison:
+Every validated directory first receives deterministic `bead-layout-preview.png` plus `presentation-pattern.png`. Construction files are already mirrored from the input; `presentation-pattern.png` mirrors them once more and therefore matches the input photograph's direction. If a photographic plate is wanted, generate only an empty hand/craft-table background. AI must never redraw the bead subject.
+
+```powershell
+python scripts/render_exact_effects.py output-52-portrait --background empty-hand-background.png
+python scripts/render_exact_effects.py output-78-portrait --background empty-hand-background.png
+```
+
+This creates `effect-standard-hole.png`, `effect-full-fuse.png`, `effect-towel.png`, `effect-textured-mesh.png`, and `effect-color-audit.json`. All four use the same presentation cell matrix. A bead body remains one solid MARD base color; holes and brightness-only reflections do not authorize split-color plastic. White hair and eye-highlight cells are mandatory in every finish. Then assemble each size's four finishes and create the labelled size comparison:
 
 ```powershell
 python scripts/make_finish_contact_sheet.py output-52-portrait output-52-portrait/effect-preview.png
@@ -95,7 +102,7 @@ Deliver all three visual files:
 - `output-78-portrait/effect-preview.png`
 - `size-comparison.png`
 
-The eight finish images must be separate size/style results. Never rescale one mockup to represent the other board size, and reject any result that is not the full horizontal mirror of the construction grid or contains a mixed-color bead body.
+The eight finish images must be separate size/style results. Never rescale one mockup to represent the other board size. Reject any result that is not the full horizontal mirror of the construction grid, does not return to the input direction, loses a white highlight, or contains a mixed-color bead body.
 
 ## Fake checkerboard cleanup
 

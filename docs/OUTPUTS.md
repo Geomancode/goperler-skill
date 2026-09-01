@@ -2,9 +2,9 @@
 
 | File | Purpose |
 |---|---|
-| `pattern.png` | Exact-size RGBA cell pattern; authoritative raster geometry. |
+| `pattern.png` | Exact-size RGBA construction pattern, already horizontally mirrored from the input photograph. |
 | `preview.png` | Enlarged nearest-neighbor pattern preview. |
-| `presentation-pattern.png` | Exact horizontal mirror of `pattern.png`; authoritative orientation for finished-product imagery. |
+| `presentation-pattern.png` | Exact horizontal mirror of `pattern.png`; it therefore matches the input photograph's direction and is authoritative for finished-product imagery. |
 | `presentation-preview.png` | Enlarged nearest-neighbor mirror used as the primary effect-image reference. |
 | `preview-on-grid.png` | Pattern over checkerboard; distinguishes white beads from empty cells. |
 | `distance-preview.png` | Small normal-viewing-distance recognition check. |
@@ -13,6 +13,7 @@
 | `effect-full-fuse.png` | Mirrored synthetic handheld no-hole/flat-fuse result. |
 | `effect-towel.png` | Mirrored synthetic handheld towel-textured result. |
 | `effect-textured-mesh.png` | Mirrored synthetic handheld fine mesh/textured result. |
+| `effect-color-audit.json` | Exact-cell audit proving all four effects share the presentation cell map, preserve every white highlight, and match input direction. |
 | `effect-preview.png` | Required 2×2 contact sheet of the four size-specific finishes. |
 | `face-detail.png` | Enlarged face inspection image. |
 | `fitted-subject.png` | Designed subject fitted to the target grid before palette mapping. |
@@ -41,5 +42,8 @@ For construction, use `grid.png`, `grid.csv`, `color-counts.csv`, and `pattern.p
 - A declared back view has no facial anchors and retains a validated head/hair anchor plus sufficient body/pose mass.
 - Human visual review approves `distance-preview.png` and `preview-on-grid.png`.
 - `presentation-pattern.png` equals an exact horizontal flip of `pattern.png`.
+- `pattern.png`, `grid.png`, `grid.csv`, and `pattern.json.cells` are all mirrored from the input photograph before construction.
+- The second mirror into `presentation-pattern.png` returns the finished piece to the input photograph's direction.
+- `effect-color-audit.json.ok` is `true`; every white hair/eye highlight coordinate appears in all four effects.
 - `bead-layout-preview.png` agrees exactly with the deterministic grid. All four finish images exist for every requested size, use the mirrored presentation orientation, preserve one whole MARD color per bead body, and are labelled as synthetic presentation imagery. `effect-preview.png` contains their 2×2 comparison.
 - A two-size delivery includes `size-comparison.png`; labels, colors, and bead counts agree with the two summaries.
