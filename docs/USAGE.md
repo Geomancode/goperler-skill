@@ -78,7 +78,12 @@ For a pure back view use `--portrait-view back`, omit `--face-box`, and optional
 
 ## Multi-size effect images
 
-Every validated directory first receives deterministic `bead-layout-preview.png`. Then generate a separate synthetic handheld finished-craft `effect-preview.png` from that size's exact pattern, following `references/craft-photo-rendering.md`. After both effects exist, create the labelled comparison:
+Every validated directory first receives deterministic `bead-layout-preview.png` plus `presentation-pattern.png`, an exact horizontal mirror of the construction design. Following `references/craft-photo-rendering.md`, generate four independent mirrored synthetic handheld results: `effect-standard-hole.png`, `effect-full-fuse.png`, `effect-towel.png`, and `effect-textured-mesh.png`. A bead body must remain one solid MARD color; holes and brightness-only reflections do not authorize split-color plastic. Assemble each size's four finishes, then create the labelled size comparison:
+
+```powershell
+python scripts/make_finish_contact_sheet.py output-52-portrait output-52-portrait/effect-preview.png
+python scripts/make_finish_contact_sheet.py output-78-portrait output-78-portrait/effect-preview.png
+```
 
 ```powershell
 python scripts/make_size_comparison.py output-52-portrait output-78-portrait size-comparison.png
@@ -90,7 +95,7 @@ Deliver all three visual files:
 - `output-78-portrait/effect-preview.png`
 - `size-comparison.png`
 
-The two effects must be separate image-generation calls. Never rescale one mockup to represent the other board size.
+The eight finish images must be separate size/style results. Never rescale one mockup to represent the other board size, and reject any result that is not the full horizontal mirror of the construction grid or contains a mixed-color bead body.
 
 ## Fake checkerboard cleanup
 

@@ -1454,6 +1454,11 @@ def write_outputs(
     preview_scale = 20 if GRID_SIZE == 52 else 14
     preview_size = GRID_SIZE * preview_scale
     pattern.resize((preview_size, preview_size), RESAMPLING.NEAREST).save(output / "preview.png")
+    presentation_pattern = pattern.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    presentation_pattern.save(output / "presentation-pattern.png")
+    presentation_pattern.resize((preview_size, preview_size), RESAMPLING.NEAREST).save(
+        output / "presentation-preview.png"
+    )
     checker = np.zeros((GRID_SIZE, GRID_SIZE, 3), dtype=np.uint8)
     for checker_y in range(GRID_SIZE):
         for checker_x in range(GRID_SIZE):

@@ -1,6 +1,6 @@
 ---
 name: make-52x52-bead-pattern
-description: Art-direct and convert a photograph or isolated subject into a beautiful, production-ready 52×52 or 78×78 fuse-bead pattern from the complete MARD 291-color palette, plus a photorealistic handheld finished-craft effect image for every requested size. Default to at most 20 colors; support explicit 52×52 variants up to 30 colors and detailed 78×78 variants up to 40 colors. Recompose photographed people from front, left/right profile, or back views as polished Japanese anime-inspired Q characters with an expressive enlarged head or head/hair anchor, substantial pose-bearing shoulders/torso/limbs, coherent hair, clothing, gestures, and signature objects; never reduce them to either a miniature adult or a giant bobble head with a stick body. Also use for pets, objects, food, logos, cutout, palette mapping, counting, validation, preview, direct-construction exports, or realistic fuse-bead product mockups.
+description: Art-direct and convert a photograph or isolated subject into a beautiful, production-ready 52×52 or 78×78 fuse-bead pattern from the complete MARD 291-color palette, plus four mirrored photorealistic handheld finished-craft effects for every requested size. Default to at most 20 colors; support explicit 52×52 variants up to 30 colors and detailed 78×78 variants up to 40 colors. Recompose photographed people from front, left/right profile, or back views as polished Japanese anime-inspired Q characters with an expressive enlarged head or head/hair anchor, substantial pose-bearing shoulders/torso/limbs, coherent hair, clothing, gestures, and signature objects; never reduce them to either a miniature adult or a giant bobble head with a stick body. Enforce one construction cell per physical bead and one solid MARD color per bead body. Also use for pets, objects, food, logos, cutout, palette mapping, counting, validation, preview, direct-construction exports, or realistic fuse-bead product mockups.
 ---
 
 # Design a 52×52 or 78×78 MARD Bead Pattern
@@ -95,23 +95,24 @@ The final hierarchy should read at three viewing distances: expressive eyes and 
    - use `preview-on-grid.png` and the gray-checker empty cells in `grid.png` to verify that white beads are never confused with background holes.
 6. Inspect `distance-preview.png` first, then `preview.png`, `face-detail.png`, `semantic-design.png`, `semantic-weight.png`, `grid.png`, and `summary.json`. Decide whether the result is attractive before reading its numerical validations.
 7. Revise crop, face box, head scale, focus box, or accent weight if an identity anchor is unclear. Do not repair a structurally weak design with random one-cell noise.
-8. After each deterministic pattern passes validation, read `references/craft-photo-rendering.md` and generate `effect-preview.png`: a photorealistic handheld finished-craft presentation in a casual craft setting. The validated pattern is the geometry/color authority; the original photo is only identity/pose evidence; an optional user reference controls material, hand, lighting, and background only. Call it synthetic presentation imagery.
-9. When the user requests both 52×52 and 78×78, generate and review each size independently. Each directory must contain its own deterministic `bead-layout-preview.png` and separately generated handheld `effect-preview.png`; then run `scripts/make_size_comparison.py OUTPUT_52 OUTPUT_78 DESTINATION.png` to compare the finished-craft effects. Never reuse or resize one size's effect image for the other.
-10. Deliver every requested output directory and state each size's actual color count, bead count, design mode, preserved features, effect-preview path, comparison path when applicable, and whether any craft photo is synthetic presentation imagery.
+8. After each deterministic pattern passes validation, verify that `presentation-pattern.png` is the exact horizontal mirror of `pattern.png`. Read `references/craft-photo-rendering.md` and generate four photorealistic handheld finished-craft presentations from that mirrored authority: standard-hole, full-fuse, towel-textured, and textured-mesh. Each occupied cell becomes one whole single-color bead; no bead body may contain a split color or painted facial mark.
+9. Assemble the four finish files into `effect-preview.png` with `scripts/make_finish_contact_sheet.py`. When the user requests both 52×52 and 78×78, generate and review all four finishes for each size independently, then run `scripts/make_size_comparison.py OUTPUT_52 OUTPUT_78 DESTINATION.png`. Never reuse or resize one size's effect image for the other.
+10. Deliver the construction chart and all requested presentation files. State each size's actual color count, bead count, design mode, preserved features, four finish paths, contact-sheet path, comparison path when applicable, and that the craft photos are synthetic presentation imagery.
 
 ## Required photographed effect presentation
 
 Keep construction and presentation as separate layers:
 
 - Treat `pattern.png`, `grid.csv`, and `color-counts.csv` as the source of truth. Never infer construction cells or MARD counts from a generated photograph.
-- Use `preview.png` or `pattern.png` as Image 1 and lock its Q head/body ratio, silhouette, pose, facial placement, signature objects, and dominant MARD color blocks. Use the source photograph as a secondary identity check. Do not let the mockup generator restore natural adult proportions. Use an optional craft-photo reference for bead material, fusion, hand, lighting, depth of field, and background only.
+- Use `presentation-preview.png` or `presentation-pattern.png` as Image 1. These are deterministic horizontal mirrors of the construction design and lock its Q head/body ratio, silhouette, pose, facial placement, signature objects, dominant MARD color blocks, and presentation direction. Use the source photograph as a secondary identity check. Do not let the mockup generator restore natural adult proportions. Use an optional craft-photo reference for bead material, fusion, hand, lighting, depth of field, and background only.
 - Render a real, recently finished flat fuse-bead charm photographed close-up on a phone: small visible round beads and holes, fine regular grid, lightly heat-fused joins, stepped edges, slight thickness, plastic highlights, tiny shadows, natural fingers, and an ordinary softly blurred craft setting.
 - Keep the subject large and sharply focused. Keep the hand and background photographic rather than pixelated. Prefer a square single-image result unless the user requests another framing.
 - Use a selective one-cell dark contour where it clarifies the outer silhouette or an internal overlap. Do not force a heavy black outline around every skin, hair, or clothing boundary.
 - Add glitter, pearl, transparent, or translucent bead effects only when the user explicitly requests them or the planned bead inventory records such a finish. Never let decorative highlights create fake construction colors.
 - Label the result a synthetic craft-photo mockup. It is a presentation aid, not proof that the item was physically built and not a substitute for the grid.
-- Save this standard deliverable as `effect-preview.png`. The deterministic circular-bead engineering render is `bead-layout-preview.png`; never present that engineering render as the requested finished-product effect image.
-- If multiple board sizes are requested, render one locked mockup from each validated pattern. Name or label them by board size; do not reuse or rescale the 52×52 mockup as the 78×78 result.
+- Render the four required styles for each size: `effect-standard-hole.png`, `effect-full-fuse.png`, `effect-towel.png`, and `effect-textured-mesh.png`; assemble them as `effect-preview.png`. The deterministic circular-bead engineering render is `bead-layout-preview.png`; never present that engineering render as the requested finished-product effect image.
+- Enforce one occupied cell = one physical bead = one MARD color. Central holes and brightness-only highlights are allowed; half-colored walls, pie-slice splits, neighbour-color rims, and facial features painted inside another bead are automatic rejection failures.
+- If multiple board sizes are requested, render four locked mockups from each validated mirrored pattern. Name or label them by board size; do not reuse or rescale the 52×52 mockups as the 78×78 results.
 
 ## Portrait command
 
@@ -229,8 +230,9 @@ Require all of the following:
 - `portrait-cartoon` eye-highlight anchors use the exact scale-specific motif: on 52×52, one lower-left T1/near-white cell per visible eye; on 78×78, four inner T1/near-white cells in a 2×2 group per visible eye. Every anchor lies inside its recorded pupil box. Frontal pairs additionally share one normalized motif and global side without nose-side mirroring; a declared profile validates only its single visible eye.
 - PNG, CSV, JSON, legend, and counts agree.
 - No half-transparent construction cell exists; source files are never overwritten.
-- Every generated effect photo preserves the validated silhouette, pose, view direction, applicable eye alignment, signature-object relationship, and dominant color blocks; it is never used to validate bead counts or MARD codes.
-- Every requested board size has its own deterministic `bead-layout-preview.png` generated from that size's exact `code_grid` and its own synthetic handheld `effect-preview.png` generated from that validated pattern. A multi-size delivery also has a labelled `size-comparison.png` built from the two finished-craft effects.
+- `presentation-pattern.png` is byte-for-byte equivalent to a horizontal flip of `pattern.png`; every generated effect uses that complete mirrored orientation.
+- Every generated effect photo preserves the validated silhouette, pose, view direction, applicable eye alignment, signature-object relationship, and dominant color blocks. Every bead body has one solid MARD color and every facial mark is made of whole cells; the photo is never used to validate bead counts or MARD codes.
+- Every requested board size has its own deterministic `bead-layout-preview.png`, four separately generated finish images, and a 2×2 `effect-preview.png`. A multi-size delivery also has a labelled `size-comparison.png` built from the two finish contact sheets.
 - `summary.json` reports `ok: true`. Default photographed-person outputs use an approved anime-Q master with `portrait-cartoon` and must pass source-eye preservation, controlled-face-color, face-width, head/body-balance, and retained-pose checks. Fixed facial anchors, one-skin-plane, and at-most-nine-face-color checks apply only to scripted fallback modes. A human visual review of `distance-preview.png` remains mandatory because numerical checks cannot approve an ugly or frightening face. `portrait-q` is only the fallback; `portrait-pose` is only the explicit natural-proportion exception. Default portraits use at most 16 colors; explicitly requested extended versions respect their 30/40 ceiling.
 - Output records palette provenance and the screen-HEX warning.
 
@@ -238,10 +240,13 @@ Require all of the following:
 
 - `pattern.png`: exact requested-size RGBA bead pattern.
 - `preview.png`: nearest-neighbor enlarged result.
+- `presentation-pattern.png`: exact horizontal mirror of the construction pattern and orientation authority for finished-product imagery.
+- `presentation-preview.png`: enlarged mirrored reference for effect generation.
 - `preview-on-grid.png`: nearest-neighbor result over a gray checkerboard so opaque white beads remain visibly distinct from empty cells.
 - `distance-preview.png`: normal-viewing-distance recognition check.
 - `bead-layout-preview.png`: deterministic size-labelled circular-bead engineering render generated from the exact code grid; useful for structural checking, but not the finished-product effect image.
-- `effect-preview.png`: required synthetic photorealistic handheld photo of the finished fuse-bead craft, generated separately for each board size after validation.
+- `effect-standard-hole.png`, `effect-full-fuse.png`, `effect-towel.png`, `effect-textured-mesh.png`: four required mirrored synthetic handheld finish presentations generated separately for each board size.
+- `effect-preview.png`: labelled 2×2 contact sheet of the four finish presentations.
 - `face-detail.png`: enlarged final face crop for eye/brow/nose/mouth inspection.
 - `fitted-subject.png`: designed grid-size source before MARD mapping.
 - `semantic-design.png`: body (green), head (orange), face (red), and protected focus (blue) boxes over the designed source.

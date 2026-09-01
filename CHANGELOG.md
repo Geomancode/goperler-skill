@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0
+
+- Added deterministic `presentation-pattern.png` and `presentation-preview.png` exports as exact horizontal mirrors of the construction design.
+- Made four finished-product styles mandatory per requested size: standard-hole, full-fuse, towel texture, and fine textured mesh.
+- Added the one-bead-one-color rejection contract: a physical bead body may never contain split palette colors or painted facial marks.
+- Redefined `effect-preview.png` as the labelled 2×2 finish comparison for that size.
+
 ## 1.3.0 - 2026-09-01
 
 - Redefined `effect-preview.png` as the required synthetic handheld finished-craft presentation requested by the user.

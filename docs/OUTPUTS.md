@@ -4,10 +4,16 @@
 |---|---|
 | `pattern.png` | Exact-size RGBA cell pattern; authoritative raster geometry. |
 | `preview.png` | Enlarged nearest-neighbor pattern preview. |
+| `presentation-pattern.png` | Exact horizontal mirror of `pattern.png`; authoritative orientation for finished-product imagery. |
+| `presentation-preview.png` | Enlarged nearest-neighbor mirror used as the primary effect-image reference. |
 | `preview-on-grid.png` | Pattern over checkerboard; distinguishes white beads from empty cells. |
 | `distance-preview.png` | Small normal-viewing-distance recognition check. |
 | `bead-layout-preview.png` | Deterministic size-labelled circular-bead engineering render made from the exact grid. |
-| `effect-preview.png` | Required synthetic handheld finished-craft photo, generated separately from each validated board size. |
+| `effect-standard-hole.png` | Mirrored synthetic handheld result with visible holes. |
+| `effect-full-fuse.png` | Mirrored synthetic handheld no-hole/flat-fuse result. |
+| `effect-towel.png` | Mirrored synthetic handheld towel-textured result. |
+| `effect-textured-mesh.png` | Mirrored synthetic handheld fine mesh/textured result. |
+| `effect-preview.png` | Required 2×2 contact sheet of the four size-specific finishes. |
 | `face-detail.png` | Enlarged face inspection image. |
 | `fitted-subject.png` | Designed subject fitted to the target grid before palette mapping. |
 | `semantic-design.png` | Visualized body, head, face, and focus regions. |
@@ -34,5 +40,6 @@ For construction, use `grid.png`, `grid.csv`, `color-counts.csv`, and `pattern.p
 - A declared profile has exactly one validated visible-eye highlight motif and no synthetic second-eye requirement.
 - A declared back view has no facial anchors and retains a validated head/hair anchor plus sufficient body/pose mass.
 - Human visual review approves `distance-preview.png` and `preview-on-grid.png`.
-- `bead-layout-preview.png` agrees exactly with the deterministic grid. `effect-preview.png` exists for every requested size, is labelled as synthetic presentation imagery, and visually preserves that validated pattern.
+- `presentation-pattern.png` equals an exact horizontal flip of `pattern.png`.
+- `bead-layout-preview.png` agrees exactly with the deterministic grid. All four finish images exist for every requested size, use the mirrored presentation orientation, preserve one whole MARD color per bead body, and are labelled as synthetic presentation imagery. `effect-preview.png` contains their 2×2 comparison.
 - A two-size delivery includes `size-comparison.png`; labels, colors, and bead counts agree with the two summaries.

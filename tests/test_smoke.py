@@ -56,8 +56,35 @@ def main() -> int:
             assert (output / "grid.png").exists()
             assert (output / "grid.csv").exists()
             assert (output / "color-counts.csv").exists()
+            with Image.open(output / "pattern.png") as construction_pattern, Image.open(
+                output / "presentation-pattern.png"
+            ) as presentation_pattern:
+                expected = construction_pattern.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+                assert list(presentation_pattern.getdata()) == list(expected.getdata())
             with Image.open(output / "bead-layout-preview.png") as effect:
                 assert effect.size == (1200, 1200)
+                for finish_name in (
+                    "effect-standard-hole.png",
+                    "effect-full-fuse.png",
+                    "effect-towel.png",
+                    "effect-textured-mesh.png",
+                ):
+                    effect.save(output / finish_name)
+
+            finish_sheet = output / "effect-preview.png"
+            subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "scripts" / "make_finish_contact_sheet.py"),
+                    str(output),
+                    str(finish_sheet),
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            with Image.open(finish_sheet) as finish_sheet_image:
+                assert finish_sheet_image.size == (1896, 2036)
 
         comparison = temp / "size-comparison.png"
         subprocess.run(

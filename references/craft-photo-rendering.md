@@ -1,10 +1,10 @@
 # Render a Photographed Finished Fuse-Bead Craft
 
-Use this stage after every requested 52×52 or 78×78 MARD pattern has passed deterministic validation. Save the standard finished-product effect as `effect-preview.png`. The photo is synthetic presentation imagery; `pattern.png`, `grid.csv`, and `color-counts.csv` remain authoritative.
+Use this stage after every requested 52×52 or 78×78 MARD pattern has passed deterministic validation. Every size receives four finished-product views plus `effect-preview.png`, a 2×2 contact sheet of those views. The photos are synthetic presentation imagery; `pattern.png`, `grid.csv`, and `color-counts.csv` remain authoritative.
 
 ## Input roles
 
-- Image 1 — validated `preview.png` or `pattern.png`: highest-priority geometry, silhouette, pose, viewing direction, applicable facial placement, signature objects, and dominant color blocks.
+- Image 1 — validated `presentation-preview.png` or `presentation-pattern.png`: highest-priority geometry, silhouette, pose, viewing direction, applicable facial placement, signature objects, and dominant color blocks. This file is an exact horizontal mirror of the construction pattern and is the only allowed orientation for every finished-product image.
 - Image 2 — original content photograph: identity, pose, quantity relationships, hairstyle/fur, clothing, and accessory verification only. Do not copy its scenery.
 - Image 3 — optional real fuse-bead photo reference: material scale, visible holes, heat fusion, hand interaction, lighting, depth of field, and lifestyle background only. Never copy its person, clothing, palette, hand pose, or composition.
 
@@ -27,9 +27,29 @@ Avoid: large beads, coarse grid, fuzzy silhouette, overall blur, low-resolution 
 Output intent: a convincing synthetic photo of the physically buildable pattern, suitable for presentation but never for counting or construction.
 ```
 
+## Required finish set
+
+Generate these four views independently for every requested board size. Their grid, outline, palette assignment, orientation, and bead count must be identical; only the surface finish and scene may change.
+
+1. `effect-standard-hole.png` — regular light/medium fuse; round central holes remain clearly open.
+2. `effect-full-fuse.png` — flat no-hole face; bead boundaries remain faintly readable, but holes are closed and the surface is smooth rather than liquid or resin-like.
+3. `effect-towel.png` — towel-iron face with a fine irregular cotton-fiber imprint and softly matte, slightly plush-looking texture; do not add actual fabric fibers or change the bead colors.
+4. `effect-textured-mesh.png` — bath-towel/glitter-mesh-style embossed face with a restrained, regular fine texture; do not add glitter colors unless the inventory explicitly contains a glitter finish.
+
+Assemble the four labelled results into `effect-preview.png`. Labels belong in the contact-sheet margin, never on the craft. Do not use one finish as a resized or filtered substitute for another.
+
+## Mirror and one-bead-one-color contract
+
+- Construction files use the pegboard placement orientation. All finished-product images use `presentation-pattern.png`, which is the exact horizontal mirror. Never mirror only the face, accessory, writing, or one panel; mirror the complete occupied grid.
+- One occupied construction cell maps to one physical bead. The whole plastic wall of that bead uses exactly the single MARD color assigned to that cell.
+- A bead may have brightness-only shading, a specular highlight, a central hole, or an embossed surface. These optical effects must not create a second palette hue or a painted motif inside the bead body.
+- A dark hole is empty space seen through the bead, not a black sector painted on the plastic. Keep the hole centered and wholly enclosed by the bead wall in the standard-hole view.
+- Reject half-and-half beads, pie-slice color splits, black/white eye marks painted across a skin or hair bead, colored rims that borrow from a neighbour, and any bead whose body represents two cells. Eyes, highlights, mouth, and outlines must be built from whole separate beads.
+- At inspection zoom, trace every facial bead and every boundary bead back to exactly one cell in `presentation-pattern.png`. If the model cannot preserve this rule, regenerate; never describe the result as validated.
+
 ## Execution
 
-- Use the built-in image generation tool by default and create one square result per size per call. Never derive the 78×78 effect by resizing the 52×52 image or vice versa.
+- Use the built-in image generation tool by default and create one square result per finish per size. Never derive the 78×78 effect by resizing the 52×52 image or vice versa.
 - If the user explicitly requires CLI/model control with `gpt-image-2`, follow the imagegen skill's fallback workflow; use one square image and final-quality settings. Do not imply that built-in mode exposes a model selector.
 - Iterate with one targeted correction at a time and repeat the locked invariants on every edit.
 
@@ -38,6 +58,8 @@ Output intent: a convincing synthetic photo of the physically buildable pattern,
 Reject and regenerate if any condition holds:
 
 - The silhouette, pose, head/body proportion, aligned eyes, signature object, or major color blocks differ materially from the validated pattern.
+- The craft is not the exact horizontal mirror of the construction grid.
+- Any bead body contains two palette colors, a split-color sector, a neighbouring color, or a painted facial mark. Reject even when the overall image looks attractive.
 - Beads look like large tiles, square pixels, LEGO studs, embroidery, resin, or a smooth 3D render.
 - The hand has implausible anatomy or scale, covers a key identity anchor, or becomes a second subject.
 - The background is pixelated, gridded, copied from the content photo, or sharper than the craft.

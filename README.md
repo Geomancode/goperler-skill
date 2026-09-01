@@ -15,7 +15,9 @@
 - 人物采用信息分级：脸部与身份锚点优先，姿态和配件其次，低价值背景与纹理最后。
 - 白色衣物与白色主体区域会被保留为真实白豆，不会与透明背景混淆。
 - 输出逐格色号施工图、CSV、色数统计、购豆预留量、预览图和机器可读 JSON。
-- 每个尺寸都会输出独立的“真实手持拼豆成品照”风格效果图；同时制作52×52和78×78时，还会输出带尺寸、色数和豆数标注的并排对比图。
+- 每个尺寸都会输出四种独立的“真实手持拼豆成品照”风格效果图：常规有孔、无孔平烫、毛巾纹、澡巾/细网纹；同时输出四宫格与双尺寸对比图。
+- 施工图是摆豆方向，所有成品图严格使用整图水平镜像；不是只镜像脸或配件。
+- 单格只对应一颗豆，单颗豆本体只允许一种 MARD 颜色；豆孔和同色塑料高光可以存在，但禁止半颗双色、扇区混色或把五官画在豆面上。
 - 圆豆网格工程渲染另存为 `bead-layout-preview.png`，不会再冒充成品效果图；施工仍以确定性图纸为准。
 
 ## 人像设计规则
@@ -39,6 +41,7 @@
 ├── agents/openai.yaml              UI 名称与默认提示
 ├── scripts/
 │   ├── make_bead_pattern.py        确定性图纸生成器
+│   ├── make_finish_contact_sheet.py 四种烫法成品图汇总
 │   ├── make_size_comparison.py     双尺寸效果对比图
 │   └── remove_fake_checkerboard.py 伪棋盘格转真透明
 ├── references/
@@ -105,10 +108,13 @@ python scripts/make_bead_pattern.py q-master.png output-52 `
 - `grid.csv`：每一格的 MARD 色号。
 - `color-counts.csv`：所需颗数、预留量和建议购买量。
 - `pattern.png`：精确 52×52 或 78×78 RGBA 图案。
+- `presentation-pattern.png`：施工图的精确水平镜像，作为成品方向基准。
+- `presentation-preview.png`：放大的镜像成品参考。
 - `preview-on-grid.png`：区分白豆与空格的棋盘预览。
 - `distance-preview.png`：正常观看距离的识别测试。
 - `bead-layout-preview.png`：由精确施工网格渲染的圆豆工程预览。
-- `effect-preview.png`：该尺寸独立生成的手持真实拼豆成品风格展示图。
+- `effect-standard-hole.png`、`effect-full-fuse.png`、`effect-towel.png`、`effect-textured-mesh.png`：该尺寸的四种镜像烫法成品展示图。
+- `effect-preview.png`：上述四种烫法的四宫格总览。
 - `summary.json`：验证结果、色数、豆数、五官锚点和色卡来源。
 - `size-comparison.png`：同时制作52×52和78×78时生成的双尺寸效果对比图。
 
@@ -117,7 +123,7 @@ python scripts/make_bead_pattern.py q-master.png output-52 `
 ## 验证
 
 ```powershell
-python -m py_compile scripts/make_bead_pattern.py scripts/make_size_comparison.py scripts/remove_fake_checkerboard.py
+python -m py_compile scripts/make_bead_pattern.py scripts/make_finish_contact_sheet.py scripts/make_size_comparison.py scripts/remove_fake_checkerboard.py
 python tests/test_smoke.py
 ```
 
