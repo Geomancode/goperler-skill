@@ -11,6 +11,8 @@
 7. Inspect the normal-distance preview before accepting numerical validation.
 8. Build from `grid.png`, `grid.csv`, and `color-counts.csv`.
 
+When both supported sizes are requested, repeat deterministic generation once for each board. Do not resize one finished pattern to impersonate the other board.
+
 ## Modes
 
 | Mode | Use case |
@@ -66,6 +68,22 @@ python scripts/make_bead_pattern.py q-master.png output-78-portrait `
   --max-colors 40 --exact-colors --require-white-beads
 ```
 
+## Multi-size effect images
+
+Every completed size directory contains `effect-preview.png`, rendered from that directory's exact construction grid. After generating both sizes, create the labelled comparison:
+
+```powershell
+python scripts/make_size_comparison.py output-52-portrait output-78-portrait size-comparison.png
+```
+
+Deliver all three visual files:
+
+- `output-52-portrait/effect-preview.png`
+- `output-78-portrait/effect-preview.png`
+- `size-comparison.png`
+
+If photographed craft mockups are requested, generate a separate mockup from each validated size instead of rescaling one image.
+
 ## Fake checkerboard cleanup
 
 If an image generator paints a checkerboard instead of producing a true alpha channel:
@@ -79,4 +97,3 @@ Inspect light clothes and interior negative spaces after cleanup. Reduce `--outl
 ## Physical construction
 
 Use dry heat, protective paper, ventilation, and a test swatch. An adult should perform the ironing. No single temperature is guaranteed across irons, boards, bead materials, and batches.
-

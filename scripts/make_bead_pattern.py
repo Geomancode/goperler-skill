@@ -1227,6 +1227,69 @@ def draw_centered(draw: ImageDraw.ImageDraw, xy: tuple[int, int], text: str, fon
     draw.text((xy[0] - width / 2, xy[1] - height / 2), text, font=font, fill=fill)
 
 
+def make_effect_preview(
+    code_grid: list[list[str | None]],
+    palette_by_code: dict[str, dict],
+    counts: Counter,
+) -> Image.Image:
+    """Render a clean, size-labelled fuse-bead effect image for visual review."""
+    canvas_size = 1200
+    board_size = 1000
+    board_left = (canvas_size - board_size) / 2
+    board_top = 115
+    cell = board_size / GRID_SIZE
+    bead_radius = max(2.3, cell * 0.43)
+    hole_radius = max(1.0, cell * 0.14)
+    canvas = Image.new("RGBA", (canvas_size, canvas_size), (246, 244, 240, 255))
+    draw = ImageDraw.Draw(canvas, "RGBA")
+    draw.rounded_rectangle(
+        (board_left - 18, board_top - 18, board_left + board_size + 18, board_top + board_size + 18),
+        radius=26,
+        fill=(255, 255, 255, 255),
+        outline=(210, 205, 197, 255),
+        width=3,
+    )
+    for y, row in enumerate(code_grid):
+        for x, code in enumerate(row):
+            if code is None:
+                continue
+            red, green, blue = palette_by_code[code]["rgb"]
+            center_x = board_left + (x + 0.5) * cell
+            center_y = board_top + (y + 0.5) * cell
+            bounds = (
+                center_x - bead_radius,
+                center_y - bead_radius,
+                center_x + bead_radius,
+                center_y + bead_radius,
+            )
+            shadow = tuple(value + 1.2 for value in bounds)
+            draw.ellipse(shadow, fill=(40, 35, 30, 45))
+            draw.ellipse(bounds, fill=(red, green, blue, 255), outline=(30, 25, 20, 90), width=1)
+            draw.ellipse(
+                (
+                    center_x - hole_radius,
+                    center_y - hole_radius,
+                    center_x + hole_radius,
+                    center_y + hole_radius,
+                ),
+                fill=(max(0, red - 38), max(0, green - 38), max(0, blue - 38), 220),
+            )
+            highlight_radius = max(0.7, cell * 0.055)
+            draw.ellipse(
+                (
+                    center_x - bead_radius * 0.42 - highlight_radius,
+                    center_y - bead_radius * 0.42 - highlight_radius,
+                    center_x - bead_radius * 0.42 + highlight_radius,
+                    center_y - bead_radius * 0.42 + highlight_radius,
+                ),
+                fill=(255, 255, 255, 125),
+            )
+    footer_font = load_font(25)
+    footer = f"{GRID_SIZE}x{GRID_SIZE}  |  {len(counts)} colors  |  {sum(counts.values())} beads"
+    draw_centered(draw, (canvas_size // 2, 1155), footer, footer_font, (45, 42, 38, 255))
+    return canvas.convert("RGB")
+
+
 def make_grid_chart(
     code_grid: list[list[str | None]],
     used_colors: list[dict],
@@ -1341,6 +1404,7 @@ def write_outputs(
     checker_preview = Image.fromarray(checker, mode="RGB")
     checker_preview.paste(pattern.convert("RGB"), mask=pattern.getchannel("A"))
     checker_preview.resize((preview_size, preview_size), RESAMPLING.NEAREST).save(output / "preview-on-grid.png")
+    make_effect_preview(code_grid, palette_by_code, counts).save(output / "effect-preview.png")
     face_box = layout.get("target_face_box")
     if face_box:
         face_x, face_y, face_width, face_height = face_box

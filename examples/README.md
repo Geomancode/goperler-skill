@@ -30,3 +30,13 @@ python scripts/make_bead_pattern.py transparent-q-master.png output-person-78 `
 
 Coordinates always refer to the original source image, not the final grid.
 
+## Compare the two size-specific effects
+
+```powershell
+python scripts/make_size_comparison.py `
+  output-person-52 `
+  output-person-78 `
+  size-comparison.png
+```
+
+The comparison is an additional delivery. Keep both original `effect-preview.png` files as well.

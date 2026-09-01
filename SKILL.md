@@ -94,7 +94,8 @@ The final hierarchy should read at three viewing distances: expressive eyes and 
 6. Inspect `distance-preview.png` first, then `preview.png`, `face-detail.png`, `semantic-design.png`, `semantic-weight.png`, `grid.png`, and `summary.json`. Decide whether the result is attractive before reading its numerical validations.
 7. Revise crop, face box, head scale, focus box, or accent weight if an identity anchor is unclear. Do not repair a structurally weak design with random one-cell noise.
 8. If the user requests a real finished-craft photo, product mockup, handheld charm, or photographed presentation, read `references/craft-photo-rendering.md` and render it only after the deterministic pattern passes validation. Use the exact pattern as the primary geometry/color reference; use the original photo only for identity and pose verification.
-9. Deliver the output directory and state actual color count, bead count, design mode, preserved features, and whether any craft photo is synthetic presentation imagery.
+9. When the user requests both 52×52 and 78×78, generate and review each size independently. Each output directory must contain its own `effect-preview.png`; then run `scripts/make_size_comparison.py OUTPUT_52 OUTPUT_78 DESTINATION.png` to create one labelled side-by-side `size-comparison.png`. Never show one size's preview as evidence for the other size, and never omit the size-specific effect images merely because both construction charts exist.
+10. Deliver every requested output directory and state each size's actual color count, bead count, design mode, preserved features, effect-preview path, comparison path when applicable, and whether any craft photo is synthetic presentation imagery.
 
 ## Optional photographed craft presentation
 
@@ -107,6 +108,7 @@ Keep construction and presentation as separate layers:
 - Use a selective one-cell dark contour where it clarifies the outer silhouette or an internal overlap. Do not force a heavy black outline around every skin, hair, or clothing boundary.
 - Add glitter, pearl, transparent, or translucent bead effects only when the user explicitly requests them or the planned bead inventory records such a finish. Never let decorative highlights create fake construction colors.
 - Label the result a synthetic craft-photo mockup. It is a presentation aid, not proof that the item was physically built and not a substitute for the grid.
+- If multiple board sizes are requested together and the user also wants photographed craft presentation, render one locked mockup from each validated pattern. Name or label them by board size; do not reuse or rescale the 52×52 mockup as the 78×78 result.
 
 ## Portrait command
 
@@ -221,6 +223,7 @@ Require all of the following:
 - PNG, CSV, JSON, legend, and counts agree.
 - No half-transparent construction cell exists; source files are never overwritten.
 - Any optional generated craft photo preserves the validated silhouette, pose, eye alignment, signature-object relationship, and dominant color blocks; it is never used to validate bead counts or MARD codes.
+- Every requested board size has its own `effect-preview.png` generated from that size's exact `code_grid`. A multi-size delivery also has a labelled `size-comparison.png` built from the two validated effect previews, with the reported color and bead counts matching each size's `summary.json`.
 - `summary.json` reports `ok: true`. Default photographed-person outputs use an approved anime-Q master with `portrait-cartoon` and must pass source-eye preservation, controlled-face-color, face-width, head/body-balance, and retained-pose checks. Fixed facial anchors, one-skin-plane, and at-most-nine-face-color checks apply only to scripted fallback modes. A human visual review of `distance-preview.png` remains mandatory because numerical checks cannot approve an ugly or frightening face. `portrait-q` is only the fallback; `portrait-pose` is only the explicit natural-proportion exception. Default portraits use at most 16 colors; explicitly requested extended versions respect their 30/40 ceiling.
 - Output records palette provenance and the screen-HEX warning.
 
@@ -230,6 +233,7 @@ Require all of the following:
 - `preview.png`: nearest-neighbor enlarged result.
 - `preview-on-grid.png`: nearest-neighbor result over a gray checkerboard so opaque white beads remain visibly distinct from empty cells.
 - `distance-preview.png`: normal-viewing-distance recognition check.
+- `effect-preview.png`: clean size-labelled fuse-bead effect image rendered from the exact construction grid, with visible bead circles and holes; required for every board size.
 - `face-detail.png`: enlarged final face crop for eye/brow/nose/mouth inspection.
 - `fitted-subject.png`: designed grid-size source before MARD mapping.
 - `semantic-design.png`: body (green), head (orange), face (red), and protected focus (blue) boxes over the designed source.
@@ -240,6 +244,7 @@ Require all of the following:
 - `pattern.json`: grid, boxes, design mode, and feature anchors.
 - `summary.json`: validation, counts, face width, facial-region and skin-plane color counts, head/body scales and ratio, occupied-cell counts, protected-region counts, and anchors.
 - `craft-photo.png` (optional): synthetic photorealistic handheld presentation of the validated pattern; never a construction source.
+- `size-comparison.png` (multi-size delivery): labelled side-by-side comparison of the validated 52×52 and 78×78 effect previews, generated by `scripts/make_size_comparison.py`.
 
 ## Palette policy
 

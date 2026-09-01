@@ -15,6 +15,7 @@
 - 人物采用信息分级：脸部与身份锚点优先，姿态和配件其次，低价值背景与纹理最后。
 - 白色衣物与白色主体区域会被保留为真实白豆，不会与透明背景混淆。
 - 输出逐格色号施工图、CSV、色数统计、购豆预留量、预览图和机器可读 JSON。
+- 每个尺寸都会输出独立的拼豆效果图；同时制作52×52和78×78时，还会输出带尺寸、色数和豆数标注的并排对比图。
 - 可选生成“真实手持拼豆成品照”风格的合成展示图；施工仍以确定性图纸为准。
 
 ## 人像设计规则
@@ -36,6 +37,7 @@
 ├── agents/openai.yaml              UI 名称与默认提示
 ├── scripts/
 │   ├── make_bead_pattern.py        确定性图纸生成器
+│   ├── make_size_comparison.py     双尺寸效果对比图
 │   └── remove_fake_checkerboard.py 伪棋盘格转真透明
 ├── references/
 │   ├── mard-291-screen-reference.csv
@@ -102,14 +104,16 @@ python scripts/make_bead_pattern.py q-master.png output-52 `
 - `pattern.png`：精确 52×52 或 78×78 RGBA 图案。
 - `preview-on-grid.png`：区分白豆与空格的棋盘预览。
 - `distance-preview.png`：正常观看距离的识别测试。
+- `effect-preview.png`：由该尺寸精确施工网格渲染的拼豆效果图。
 - `summary.json`：验证结果、色数、豆数、五官锚点和色卡来源。
+- `size-comparison.png`：同时制作52×52和78×78时生成的双尺寸效果对比图。
 
 完整字段说明见 [docs/OUTPUTS.md](docs/OUTPUTS.md)。
 
 ## 验证
 
 ```powershell
-python -m py_compile scripts/make_bead_pattern.py scripts/remove_fake_checkerboard.py
+python -m py_compile scripts/make_bead_pattern.py scripts/make_size_comparison.py scripts/remove_fake_checkerboard.py
 python tests/test_smoke.py
 ```
 
@@ -128,4 +132,3 @@ python tests/test_smoke.py
 ## English summary
 
 This Codex skill art-directs a photograph into a readable Q-style pixel character and exports a validated 52×52 or 78×78 fuse-bead construction pattern using a MARD 291 screen-reference palette. It prioritizes identity, pose, facial clarity, white-bead preservation, exact cell counts, and buildable outputs instead of applying uniform photo mosaic reduction.
-

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 - 2026-09-01
+
+- Added mandatory `effect-preview.png` generation for every 52×52 and 78×78 output.
+- Added `make_size_comparison.py` for a labelled side-by-side 52×52 versus 78×78 effect image.
+- Required multi-size deliveries to include both individual effect images and the combined comparison.
+- Required separate size-locked synthetic craft mockups when multi-size photographed presentation is requested.
+
 ## 1.0.0 - 2026-08-30
 
 - Published the complete Codex Skill and deterministic pattern generator.
@@ -9,4 +16,3 @@
 - Added scale-specific eye-catchlight rules: one shared-direction lower-left bead per eye at 52×52 and a compact 2×2 group per eye at 78×78.
 - Added construction PNG/CSV/JSON exports, bead counts, validation, and checkerboard-background repair.
 - Added privacy, palette provenance, installation, usage, troubleshooting, and contribution documentation.
-
