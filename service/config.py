@@ -21,6 +21,22 @@ class Settings:
     max_source_bytes: int = int(os.getenv("BEAD_MAX_SOURCE_BYTES", str(15 * 1024 * 1024)))
     retention_hours: int = int(os.getenv("BEAD_RETENTION_HOURS", "24"))
     verification_token: str = os.getenv("OPENAI_DOMAIN_VERIFICATION_TOKEN", "").strip()
+    allowed_hosts: tuple[str, ...] = tuple(
+        item.strip()
+        for item in os.getenv(
+            "BEAD_ALLOWED_HOSTS",
+            "127.0.0.1:*,localhost:*,[::1]:*",
+        ).split(",")
+        if item.strip()
+    )
+    allowed_origins: tuple[str, ...] = tuple(
+        item.strip()
+        for item in os.getenv(
+            "BEAD_ALLOWED_ORIGINS",
+            "http://127.0.0.1:*,http://localhost:*,http://[::1]:*,https://chatgpt.com,https://chat.openai.com",
+        ).split(",")
+        if item.strip()
+    )
 
     def validate(self) -> None:
         if not self.allow_anonymous and not self.bearer_token:
@@ -29,4 +45,5 @@ class Settings:
             raise RuntimeError("BEAD_ART_DIRECTOR must be openai or deterministic.")
         if self.art_director == "openai" and not os.getenv("OPENAI_API_KEY"):
             raise RuntimeError("OPENAI_API_KEY is required for the OpenAI art director.")
-
+        if not self.allowed_hosts:
+            raise RuntimeError("BEAD_ALLOWED_HOSTS must contain at least one exact host or host:* pattern.")

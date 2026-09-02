@@ -16,6 +16,7 @@ BEAD_DATA_DIR=/tmp/goperler-jobs   writable job directory
 BEAD_RETENTION_HOURS=24            automatic retention window
 BEAD_ART_DIRECTOR=openai           use deterministic only for tests with transparent art
 OPENAI_DOMAIN_VERIFICATION_TOKEN=  optional plugin verification challenge
+BEAD_ALLOWED_HOSTS=...             exact public MCP hosts; DNS-rebinding protection stays enabled
 ```
 
 Never commit either secret. Source images and art-directed masters are deleted immediately after successful conversion; embedded source data is then scrubbed from job metadata. Generated jobs are deleted after the retention window or through the delete endpoint. Successful jobs return a short-lived, job-specific download URL so the global bearer token never appears in a browser link.
