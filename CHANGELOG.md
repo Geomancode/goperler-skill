@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.8.0 - 2026-09-02
+
+- Added an authenticated private REST and Streamable HTTP MCP service.
+- Added optional GPT Image 2 art direction followed by the existing deterministic dual-size generator.
+- Added short-lived job storage, immediate source/master deletion, explicit deletion, ZIP downloads, and SHA-256 manifests.
+- Added service/container documentation and an end-to-end dual-size service smoke test.
+
 ## 1.7.1
 
 - Made each of the four clean products and four photographic scenes a separate required deliverable.

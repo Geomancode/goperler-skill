@@ -51,8 +51,12 @@
 │   ├── palette-provenance.md
 │   └── craft-photo-rendering.md
 ├── docs/                            GitHub 使用文档
+├── service/                         私有托管服务（REST + MCP）
+├── Dockerfile                       托管服务容器入口
 ├── examples/                        命令示例
-└── tests/test_smoke.py              基础端到端测试
+├── tests/test_smoke.py              核心生成器端到端测试
+├── tests/test_service.py            私有服务与下载包测试
+└── tests/test_api.py                REST/MCP 协议测试
 ```
 
 ## 安装
@@ -102,6 +106,10 @@ python scripts/make_bead_pattern.py q-master.png output-52 `
 
 更多示例见 [examples/README.md](examples/README.md) 与 [docs/USAGE.md](docs/USAGE.md)。
 
+## 私有在线服务
+
+仓库包含一个带鉴权的 REST + MCP 封装，用于让公开的轻量 Skill 调用私有生成核心。部署、密钥、留存策略和发布检查见 [docs/SERVICE.md](docs/SERVICE.md)。公开仓库不应复制 `service/`、`scripts/`、MARD 色表、核心提示或质量门禁。
+
 ## 输出
 
 每次成功转换会生成：
@@ -129,6 +137,8 @@ python scripts/make_bead_pattern.py q-master.png output-52 `
 ```powershell
 python -m py_compile scripts/make_bead_pattern.py scripts/render_exact_effects.py scripts/make_finish_contact_sheet.py scripts/make_size_comparison.py scripts/remove_fake_checkerboard.py
 python tests/test_smoke.py
+python tests/test_service.py
+python tests/test_api.py
 ```
 
 只有 `summary.json` 中 `ok: true` 且人工检查正常距离预览仍然美观时，图纸才算通过。
