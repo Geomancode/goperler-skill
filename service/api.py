@@ -93,7 +93,7 @@ async def lifespan(app: FastAPI):
 
 class BearerAuthMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
-        if request.url.path in {"/healthz", "/.well-known/openai-apps-challenge"}:
+        if request.url.path in {"/v1/health", "/.well-known/openai-apps-challenge"}:
             return await call_next(request)
         if settings.allow_anonymous:
             return await call_next(request)
@@ -117,7 +117,7 @@ app = FastAPI(title="GoPerler private generation service", version="0.1.0", docs
 app.add_middleware(BearerAuthMiddleware)
 
 
-@app.get("/healthz")
+@app.get("/v1/health")
 def healthz() -> dict:
     return {"ok": True}
 

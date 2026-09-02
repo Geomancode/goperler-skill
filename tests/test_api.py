@@ -60,7 +60,7 @@ def main() -> int:
         try:
             for _ in range(50):
                 try:
-                    if httpx.get(f"{base_url}/healthz", timeout=1).status_code == 200:
+                    if httpx.get(f"{base_url}/v1/health", timeout=1).status_code == 200:
                         break
                 except httpx.HTTPError:
                     pass
@@ -86,4 +86,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

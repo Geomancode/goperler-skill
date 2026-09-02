@@ -31,7 +31,7 @@ $env:BEAD_PUBLIC_BASE_URL = "http://localhost:8000"
 .venv\Scripts\python -m service.run
 ```
 
-Health check: `GET /healthz`. MCP Streamable HTTP endpoint: `/mcp`. REST endpoints are `POST /v1/jobs`, `GET /v1/jobs/{id}`, `GET /v1/jobs/{id}/download`, and `DELETE /v1/jobs/{id}`. Except for the health and optional verification routes, send `Authorization: Bearer <token>`.
+Health check: `GET /v1/health`. MCP Streamable HTTP endpoint: `/mcp`. REST endpoints are `POST /v1/jobs`, `GET /v1/jobs/{id}`, `GET /v1/jobs/{id}/download`, and `DELETE /v1/jobs/{id}`. Except for the health and optional verification routes, send `Authorization: Bearer <token>`.
 
 ## Container and Cloud Run
 
