@@ -54,6 +54,14 @@ def main() -> int:
 
             summary = json.loads((output / "summary.json").read_text(encoding="utf-8"))
             assert summary["ok"] is True
+            pattern = json.loads((output / "pattern.json").read_text(encoding="utf-8"))
+            assert pattern["palette"]["color_count"] == 221
+            allowed = {
+                f"{series}{number}"
+                for series, limit in {"A": 26, "B": 32, "C": 29, "D": 26, "E": 24, "F": 25, "G": 21, "H": 23, "M": 15}.items()
+                for number in range(1, limit + 1)
+            }
+            assert {cell for row in pattern["cells"] for cell in row if cell} <= allowed
             assert summary["grid"] == f"{grid_size}x{grid_size}"
             assert 1 <= summary["used_color_count"] <= 8
             assert summary["used_bead_count"] > 0

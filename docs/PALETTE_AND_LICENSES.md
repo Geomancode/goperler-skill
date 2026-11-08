@@ -2,7 +2,7 @@
 
 ## Accuracy
 
-The bundled MARD 291 CSV is a screen reference, not an official spectrophotometric measurement. Camera white balance, display calibration, plastic finish, lighting, backing, and manufacturing batches can all change appearance.
+The bundled MARD 221 CSV is a screen reference, not an official spectrophotometric measurement. Camera white balance, display calibration, plastic finish, lighting, backing, and manufacturing batches can all change appearance.
 
 For production work:
 

@@ -10,7 +10,7 @@
 
 - 52×52：默认不超过 20 色；明确要求时最多 30 色。
 - 78×78：明确要求时最多 40 色。
-- 使用完整 MARD 291 屏幕参考色表进行 CIEDE2000 色差匹配。
+- 使用MARD 221 色标准屏幕参考色表进行 CIEDE2000 色差匹配。
 - 支持透明主体、外部蒙版、自动去除伪棋盘格背景。
 - 人物采用信息分级：脸部与身份锚点优先，姿态和配件其次，低价值背景与纹理最后。
 - 白色衣物与白色主体区域会被保留为真实白豆，不会与透明背景混淆。
@@ -47,7 +47,7 @@
 │   ├── make_size_comparison.py     可选的双尺寸效果对比图
 │   └── remove_fake_checkerboard.py 伪棋盘格转真透明
 ├── references/
-│   ├── mard-291-screen-reference.csv
+│   ├── mard-221-screen-reference.csv
 │   ├── palette-provenance.md
 │   └── craft-photo-rendering.md
 ├── docs/                            GitHub 使用文档
@@ -155,4 +155,4 @@ python tests/test_api.py
 
 ## English summary
 
-This Codex skill art-directs a photograph into a readable Q-style pixel character and exports a validated 52×52 or 78×78 fuse-bead construction pattern using a MARD 291 screen-reference palette. It prioritizes identity, pose, facial clarity, white-bead preservation, exact cell counts, and buildable outputs instead of applying uniform photo mosaic reduction.
+This Codex skill art-directs a photograph into a readable Q-style pixel character and exports a validated 52×52 or 78×78 fuse-bead construction pattern using a MARD 221 screen-reference palette. It prioritizes identity, pose, facial clarity, white-bead preservation, exact cell counts, and buildable outputs instead of applying uniform photo mosaic reduction.

@@ -1,6 +1,6 @@
 ---
 name: make-52x52-bead-pattern
-description: Art-direct and convert a photograph or isolated subject into a beautiful, production-ready 52×52 or 78×78 fuse-bead pattern from the complete MARD 291-color palette, plus four clean finished-product views and four photographic scene mockups for every requested size. Default to at most 20 colors; support explicit 52×52 variants up to 30 colors and detailed 78×78 variants up to 40 colors. Recompose photographed people from front, left/right profile, or back views as polished Japanese anime-inspired Q characters with an expressive enlarged head or head/hair anchor, substantial pose-bearing shoulders/torso/limbs, coherent hair, clothing, gestures, and signature objects; never reduce them to either a miniature adult or a giant bobble head with a stick body. Enforce one construction cell per physical bead and one solid MARD color per bead body. Also use for pets, objects, food, logos, cutout, palette mapping, counting, validation, preview, direct-construction exports, or realistic fuse-bead product mockups.
+description: Use when turning photographs or isolated subjects into MARD 221 fuse-bead patterns, construction charts, bead counts, or size-specific finished-product and scene previews, including Q-style portraits and 52×52 or 78×78 boards.
 ---
 
 # Design a 52×52 or 78×78 MARD Bead Pattern
@@ -69,7 +69,7 @@ The final hierarchy should read at three viewing distances: expressive eyes and 
 
 ## Required workflow
 
-1. Confirm the board size and complete MARD 291-color palette. Use `--grid-size 52` or `--grid-size 78`. Default to no more than 20 colors; permit a 52×52 ceiling up to 30 and a 78×78 ceiling up to 40 only when explicitly requested.
+1. Confirm the board size and standard MARD 221-color screen-reference palette. Use `--grid-size 52` or `--grid-size 78`. Default to no more than 20 colors; permit a 52×52 ceiling up to 30 and a 78×78 ceiling up to 40 only when explicitly requested.
 2. Inspect the source and write a one-sentence design brief naming the subject, 2–5 identity anchors, requested signature objects, and details that may be discarded.
 3. Isolate only the requested subject(s): use source alpha, a precise mask, or `rembg`. For an aesthetic portrait, create and inspect the art-direction master first. Do not silently retain a cluttered background.
    - if an image generator paints a checkerboard instead of returning real alpha, run `scripts/remove_fake_checkerboard.py INPUT OUTPUT` and inspect the result;
@@ -89,7 +89,7 @@ The final hierarchy should read at three viewing distances: expressive eyes and 
    - always use explicit head/body scaling in `portrait-q`; never use those flags in the natural-proportion `portrait-pose` exception;
    - preserve at least one body/pose cue and every user-requested signature item;
    - use `--focus-box` for signature objects, `--focus-weight 5–8` to protect their geometry, and `--accent-color` for an iconic color.
-5. Run `scripts/make_bead_pattern.py` with `references/mard-291-screen-reference.csv`.
+5. Run `scripts/make_bead_pattern.py` with `references/mard-221-screen-reference.csv`.
    - keep empty cells transparent;
    - keep every white/light region enclosed by the subject silhouette opaque so it maps to an actual MARD white or light bead;
    - use `preview-on-grid.png` and the gray-checker empty cells in `grid.png` to verify that white beads are never confused with background holes.
@@ -180,7 +180,7 @@ python scripts/make_bead_pattern.py CARTOON_MASTER OUTPUT_DIRECTORY `
 - Weighted MARD selection gives facial features, significant edges, focus boxes, and accent colors more influence than low-detail fill.
 - In `portrait-cartoon`, treat the approved art-direction master as authoritative. Preserve its facial pixels through semantic weighting and MARD mapping; never flatten the face or procedurally redraw its eyes, brows, nose, or mouth.
 - Respect viewing direction. `front` protects and validates a paired-eye composition. `profile-left` and `profile-right` protect only the one anatomically visible eye and never synthesize a second. `back` disables face detection and all eye/brow/nose/mouth requirements; it validates a head/hair anchor, body mass, shoulder/torso pose, hair flow, clothing back, and signature objects instead.
-- Preserve visible eye light as part of that authority. After mapping, detect each dark pupil as a connected component before placing any highlight bead. For 52×52, use exactly one T1/near-white bead per eye in the pupil's lower-left quadrant, with both beads on the same global row and the same global side; do not mirror them toward the nose and do not add a second white or transition bead. This prevents a white bar and cross-eyed appearance at the smaller scale. For 78×78, keep exactly four T1/near-white cells in a compact 2×2 block per eye. Anchor every motif to the actual pupil boundary and keep it separated from the sclera whenever geometry permits. Never place a light on skin, brow, hair, sclera, or outside the pupil; do not enlarge the eye, add a black frame, or shift its baseline. Use an eye-style reference only for this dark-pupil/highlight relationship, never for identity, hair, pose, clothing, or composition.
+- Preserve visible eye light as part of that authority. After mapping, detect each dark pupil as a connected component before placing any highlight bead. For 52×52, use exactly one H2/near-white bead per eye in the pupil's lower-left quadrant, with both beads on the same global row and the same global side; do not mirror them toward the nose and do not add a second white or transition bead. This prevents a white bar and cross-eyed appearance at the smaller scale. For 78×78, keep exactly four H2/near-white cells in a compact 2×2 block per eye. Anchor every motif to the actual pupil boundary and keep it separated from the sclera whenever geometry permits. Never place a light on skin, brow, hair, sclera, or outside the pupil; do not enlarge the eye, add a black frame, or shift its baseline. Use an eye-style reference only for this dark-pupil/highlight relationship, never for identity, hair, pose, clothing, or composition.
 - In `portrait-q` fallback, explicitly reserve a clean light sclera color and a muted rose mouth color so large hair or clothing masses cannot crowd essential facial colors out of the limited palette.
 - Spend explicitly requested extra colors on coherent hair, clothing, skin-edge, and signature-object planes. In `portrait-cartoon`, use up to six coherent skin-related colors and eighteen face-box colors at a 20-color ceiling. A requested 52×52/30-color version may use up to eight coherent skin colors and twenty-six face-box colors; a detailed 78×78/40-color version may use up to twelve coherent skin colors and thirty-four face-box colors because that box includes surrounding hair. Accept these higher limits only when the preview shows continuous intentional planes rather than isolated skin speckles. Never introduce dithering merely to consume the allowance.
 - Island cleanup protects facial zones and important edges instead of erasing every one-cell component indiscriminately.
@@ -232,7 +232,7 @@ Require all of the following:
 - Every non-empty cell uses a code present in the chosen palette.
 - Per-color counts sum to the occupied-cell count and fit the requested board.
 - White/light subject cells are opaque and have MARD codes; transparent empty cells have no codes and appear as gray checkerboard cells in the construction preview.
-- In input/presentation direction, `portrait-cartoon` eye highlights use the exact scale-specific motif: on 52×52, one lower-left T1/near-white cell per visible eye; on 78×78, four inner T1/near-white cells in a 2×2 group per visible eye. Construction-space anchors are the exact horizontal mirror of those motifs. Every anchor lies inside its mirrored pupil box. Frontal pairs additionally share one normalized motif and global side without nose-side mirroring; a declared profile validates only its single visible eye.
+- In input/presentation direction, `portrait-cartoon` eye highlights use the exact scale-specific motif: on 52×52, one lower-left H2/near-white cell per visible eye; on 78×78, four inner H2/near-white cells in a 2×2 group per visible eye. Construction-space anchors are the exact horizontal mirror of those motifs. Every anchor lies inside its mirrored pupil box. Frontal pairs additionally share one normalized motif and global side without nose-side mirroring; a declared profile validates only its single visible eye.
 - PNG, CSV, JSON, legend, and counts agree.
 - No half-transparent construction cell exists; source files are never overwritten.
 - Construction files and construction-space metadata are the complete horizontal mirror of the input photograph. `presentation-pattern.png` is byte-for-byte equivalent to a horizontal flip of `pattern.png`, returns to the input direction, and is used by every generated effect.
@@ -270,7 +270,9 @@ Require all of the following:
 
 ## Palette policy
 
-Read `references/palette-provenance.md` for color accuracy, sourcing, commercial use, or calibration. The bundled 291-color CSV is a versioned screen reference. For production-critical matching, prefer a color-managed photograph or measurement of the user's physical MARD card and bead batch.
+Default to `references/mard-221-screen-reference.csv`: exactly A1–A26, B1–B32, C1–C29, D1–D26, E1–E24, F1–F25, G1–G21, H1–H23, M1–M15. Match and optimize against these 221 entries before exporting; do not merely rename a 291-color result. P/Q/R/T/Y/ZG are excluded. Use H2 for reserved white/highlight beads; keep white opaque and empty cells transparent. The 291 CSV is legacy-only and requires an explicit `--palette` override. Record the actual palette in every new result; do not overwrite historical results.
+
+Read `references/palette-provenance.md` for color accuracy, sourcing, commercial use, or calibration. The bundled 221-color CSV is a versioned screen reference. For production-critical matching, prefer a color-managed photograph or measurement of the user's physical MARD card and bead batch.
 
 ## Construction handoff
 

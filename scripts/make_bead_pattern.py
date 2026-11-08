@@ -51,7 +51,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--palette",
         type=Path,
-        default=skill_root / "references" / "mard-291-screen-reference.csv",
+        default=skill_root / "references" / "mard-221-screen-reference.csv",
         help="Palette CSV with code,name,hex fields",
     )
     parser.add_argument("--subject-mode", choices=("cutout", "keep"), default="cutout")
@@ -1423,15 +1423,16 @@ def mirror_layout_x(layout: dict) -> dict:
 
 
 def mirror_feature_anchors_x(feature_anchors: list[dict]) -> list[dict]:
-    """Mirror every construction-space feature coordinate and embedded box."""
+    """Mirror one-based feature coordinates; layout boxes elsewhere are zero-based."""
     mirrored_anchors: list[dict] = []
     for anchor in feature_anchors:
         mirrored = dict(anchor)
         if "x" in mirrored:
-            mirrored["x"] = GRID_SIZE - 1 - int(mirrored["x"])
+            mirrored["x"] = GRID_SIZE + 1 - int(mirrored["x"])
         for key, value in list(mirrored.items()):
             if key.endswith("_bbox") and isinstance(value, (tuple, list)) and len(value) == 4:
-                mirrored_box = mirror_box_x(value)
+                x, y, width, height = (int(part) for part in value)
+                mirrored_box = (GRID_SIZE + 2 - x - width, y, width, height)
                 mirrored[key] = list(mirrored_box) if isinstance(value, list) else mirrored_box
         mirrored_anchors.append(mirrored)
     return mirrored_anchors
@@ -1580,7 +1581,7 @@ def write_outputs(
         "grid": {"width": GRID_SIZE, "height": GRID_SIZE},
         "constraints": {"maximum_colors": args.max_colors, "reserve_ratio": reserve_ratio},
         "palette": {
-            "name": "MARD 291 screen reference" if len(palette) == 291 else palette_path.stem,
+            "name": "MARD 221 standard screen reference" if palette_path.name == "mard-221-screen-reference.csv" else palette_path.stem,
             "source_file": str(palette_path.resolve()),
             "color_count": len(palette),
             "warning": "HEX values are screen approximations; verify important colors against physical MARD beads and batch.",
