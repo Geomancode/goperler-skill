@@ -42,7 +42,6 @@ def parse_rgb(value: str) -> tuple[int, int, int]:
 
 
 def parse_args() -> argparse.Namespace:
-    skill_root = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(
         description="Convert an image into an exact 52x52 or 78x78 MARD bead pattern using a requested ceiling up to 40 colors."
     )
@@ -51,8 +50,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--palette",
         type=Path,
-        default=skill_root / "references" / "mard-221-screen-reference.csv",
-        help="Palette CSV with code,name,hex fields",
+        required=True,
+        help="User-supplied MARD 221 CSV with code,hex columns (optional name); no palette is bundled",
     )
     parser.add_argument("--subject-mode", choices=("cutout", "keep"), default="cutout")
     parser.add_argument(
@@ -161,6 +160,8 @@ def load_palette(path: Path) -> list[dict]:
         raise FileNotFoundError(f"Palette not found: {path}")
     colors: list[dict] = []
     seen: set[str] = set()
+    limits = {"A": 26, "B": 32, "C": 29, "D": 26, "E": 24, "F": 25, "G": 21, "H": 23, "M": 15}
+    expected = {f"{series}{number}" for series, limit in limits.items() for number in range(1, limit + 1)}
     with path.open("r", encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
         required = {"code", "hex"}
@@ -171,6 +172,8 @@ def load_palette(path: Path) -> list[dict]:
             hex_value = (row.get("hex") or "").strip().upper()
             if not code or code in seen:
                 raise ValueError(f"Missing or duplicate palette code at line {line}: {code!r}")
+            if code not in expected:
+                raise ValueError(f"Palette must contain only MARD 221 standard codes; invalid code at line {line}")
             if not re.fullmatch(r"#[0-9A-F]{6}", hex_value):
                 raise ValueError(f"Invalid HEX at line {line}: {hex_value!r}")
             seen.add(code)
@@ -185,8 +188,8 @@ def load_palette(path: Path) -> list[dict]:
                     "source_class": (row.get("source_class") or "custom").strip(),
                 }
             )
-    if not colors:
-        raise ValueError("Palette contains no valid colors")
+    if seen != expected:
+        raise ValueError(f"Palette must contain exactly 221 unique standard codes; missing {len(expected - seen)}")
     labs = rgb_to_lab(np.asarray([color["rgb"] for color in colors], dtype=np.float64))
     for color, lab in zip(colors, labs):
         color["lab"] = lab
@@ -1581,8 +1584,8 @@ def write_outputs(
         "grid": {"width": GRID_SIZE, "height": GRID_SIZE},
         "constraints": {"maximum_colors": args.max_colors, "reserve_ratio": reserve_ratio},
         "palette": {
-            "name": "MARD 221 standard screen reference" if palette_path.name == "mard-221-screen-reference.csv" else palette_path.stem,
-            "source_file": str(palette_path.resolve()),
+            "name": "User-supplied MARD 221 screen reference",
+            "source_file": palette_path.name,
             "color_count": len(palette),
             "warning": "HEX values are screen approximations; verify important colors against physical MARD beads and batch.",
         },
@@ -1977,6 +1980,7 @@ def write_outputs(
 def main() -> int:
     global GRID_SIZE
     args = parse_args()
+    palette = load_palette(args.palette)
     GRID_SIZE = args.grid_size
     if not args.input.is_file():
         raise FileNotFoundError(f"Input image not found: {args.input}")
@@ -2082,7 +2086,6 @@ def main() -> int:
         args.design_mode,
         args.portrait_view,
     )
-    palette = load_palette(args.palette)
     pixel_labs = rgb_to_lab(foreground_rgb)
     palette_labs = np.asarray([color["lab"] for color in palette])
     distances = distance_matrix(pixel_labs, palette_labs)

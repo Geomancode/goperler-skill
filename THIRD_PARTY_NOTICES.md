@@ -2,17 +2,13 @@
 
 ## MARD
 
-MARD is a third-party brand and color-code system. This project is independent and is not affiliated with, sponsored by, or endorsed by MARD.
+MARD is a third-party brand and color-code system. This independent project is not affiliated with, sponsored by, or endorsed by MARD. No MARD RGB/HEX datasets or vendor color-card images are bundled or automatically downloaded. Users supply their own authorized CSV. See [palette import](docs/PALETTE_IMPORT.md) and [provenance policy](references/palette-provenance.md).
 
-The file `references/mard-221-screen-reference.csv` is a working screen-reference table. Its RGB/HEX values are approximate and are not official physical measurements. Physical bead colors vary with lighting, monitor calibration, material finish, and production batch.
+## Code and dependencies
 
-The repository's MIT License covers the original code and documentation only. It does not grant trademark rights or make any representation about third-party palette-data rights. Before public redistribution or commercial use, verify the current rights and terms of every palette source or replace the bundled table with a palette measured from beads you own or supplied by an authorized vendor.
-
-## Source notes
-
-Palette provenance and cross-check notes are recorded in `references/palette-provenance.md` and `docs/PALETTE_AND_LICENSES.md`.
+The MIT license applies to original project code and documentation, not third-party datasets, trademarks, or user content. Python dependencies listed in the requirements files retain their respective licenses. Optional AI services have separate terms and usage charges.
 
 ## User content
 
-Photographs supplied by users remain user content. Do not commit them, generated portraits derived from them, or private output folders unless the owner explicitly authorizes publication.
+Keep user photographs, generated portraits, palette files, output archives, credentials, and deployment configuration out of public Git history. Test images and palette values are generated synthetically and contain no user photographs or copied manufacturer color table.
 

@@ -7,6 +7,10 @@ description: Use when turning photographs or isolated subjects into MARD 221 fus
 
 Treat this as pixel-art character design followed by engineering validation. Do not uniformly shrink and quantize the whole image. Allocate the chosen grid's information budget according to what makes the subject recognizable.
 
+## Required user palette
+
+Before any paid image-generation step, obtain the user's authorized MARD 221 CSV and validate it. This repository distributes no palette data and has no default palette or automatic download. If no CSV is available, ask the user to provide one; do not invent HEX values or substitute test fixtures. See [palette import](docs/PALETTE_IMPORT.md) for schema and validation. Every generator call must include `--palette USER_MARD_221.csv`, replacing the placeholder with the user's private local file. The optional hosted service uses the operator's `BEAD_PALETTE_PATH` instead.
+
 ## Visual hierarchy
 
 Apply this priority order before color accuracy:
@@ -89,7 +93,7 @@ The final hierarchy should read at three viewing distances: expressive eyes and 
    - always use explicit head/body scaling in `portrait-q`; never use those flags in the natural-proportion `portrait-pose` exception;
    - preserve at least one body/pose cue and every user-requested signature item;
    - use `--focus-box` for signature objects, `--focus-weight 5–8` to protect their geometry, and `--accent-color` for an iconic color.
-5. Run `scripts/make_bead_pattern.py` with `references/mard-221-screen-reference.csv`.
+5. Run `python scripts/make_bead_pattern.py` with the validated user-provided `--palette USER_MARD_221.csv`.
    - keep empty cells transparent;
    - keep every white/light region enclosed by the subject silhouette opaque so it maps to an actual MARD white or light bead;
    - use `preview-on-grid.png` and the gray-checker empty cells in `grid.png` to verify that white beads are never confused with background holes.
@@ -124,7 +128,7 @@ Keep construction and presentation as separate layers:
 Preferred anime-Q portrait after art direction:
 
 ```powershell
-python scripts/make_bead_pattern.py APPROVED_TRANSPARENT_Q_MASTER OUTPUT_DIRECTORY `
+python scripts/make_bead_pattern.py --palette USER_MARD_221.csv APPROVED_TRANSPARENT_Q_MASTER OUTPUT_DIRECTORY `
   --subject-mode cutout --design-mode portrait-cartoon `
   --face-box X,Y,W,H `
   --focus-box X,Y,W,H --focus-weight 8 `
@@ -134,7 +138,7 @@ python scripts/make_bead_pattern.py APPROVED_TRANSPARENT_Q_MASTER OUTPUT_DIRECTO
 Deterministic fallback when no art-direction prepass is available:
 
 ```powershell
-python scripts/make_bead_pattern.py INPUT_IMAGE OUTPUT_DIRECTORY `
+python scripts/make_bead_pattern.py --palette USER_MARD_221.csv INPUT_IMAGE OUTPUT_DIRECTORY `
   --mask MASK_IMAGE --subject-mode cutout --design-mode portrait-q `
   --source-crop X,Y,W,H --face-box X,Y,W,H `
   --head-scale 1.50 --body-scale 0.96 --body-height-scale 0.82 `
@@ -144,7 +148,7 @@ python scripts/make_bead_pattern.py INPUT_IMAGE OUTPUT_DIRECTORY `
 Explicit natural-proportion exception:
 
 ```powershell
-python scripts/make_bead_pattern.py ART_DIRECTED_TRANSPARENT_MASTER OUTPUT_DIRECTORY `
+python scripts/make_bead_pattern.py --palette USER_MARD_221.csv ART_DIRECTED_TRANSPARENT_MASTER OUTPUT_DIRECTORY `
   --subject-mode cutout --design-mode portrait-pose `
   --face-box X,Y,W,H `
   --focus-box X,Y,W,H --focus-weight 8 `
@@ -156,7 +160,7 @@ The source crop, face box, and focus boxes use original source-image pixel coord
 For a non-portrait subject:
 
 ```powershell
-python scripts/make_bead_pattern.py INPUT_IMAGE OUTPUT_DIRECTORY `
+python scripts/make_bead_pattern.py --palette USER_MARD_221.csv INPUT_IMAGE OUTPUT_DIRECTORY `
   --mask MASK_IMAGE --subject-mode cutout --design-mode semantic `
   --focus-box X,Y,W,H --max-colors 20
 ```
@@ -164,7 +168,7 @@ python scripts/make_bead_pattern.py INPUT_IMAGE OUTPUT_DIRECTORY `
 For a pre-art-directed transparent chibi master:
 
 ```powershell
-python scripts/make_bead_pattern.py CARTOON_MASTER OUTPUT_DIRECTORY `
+python scripts/make_bead_pattern.py --palette USER_MARD_221.csv CARTOON_MASTER OUTPUT_DIRECTORY `
   --grid-size 52 --subject-mode cutout --design-mode portrait-cartoon `
   --portrait-view front `
   --face-box X,Y,W,H --focus-box X,Y,W,H --focus-weight 8 `
@@ -270,9 +274,9 @@ Require all of the following:
 
 ## Palette policy
 
-Default to `references/mard-221-screen-reference.csv`: exactly A1–A26, B1–B32, C1–C29, D1–D26, E1–E24, F1–F25, G1–G21, H1–H23, M1–M15. Match and optimize against these 221 entries before exporting; do not merely rename a 291-color result. P/Q/R/T/Y/ZG are excluded. Use H2 for reserved white/highlight beads; keep white opaque and empty cells transparent. The 291 CSV is legacy-only and requires an explicit `--palette` override. Record the actual palette in every new result; do not overwrite historical results.
+Require the user-supplied CSV to contain exactly A1–A26, B1–B32, C1–C29, D1–D26, E1–E24, F1–F25, G1–G21, H1–H23, M1–M15 (221 codes). Match against its actual RGB values; never rename a 291-color result as 221. P/Q/R/T/Y/ZG are excluded. White/highlight beads must be opaque and near-white in the supplied table; empty cells remain transparent. No manufacturer RGB values are assumed or supplied by the code. Record the palette filename and version in project records without exposing personal directory paths.
 
-Read `references/palette-provenance.md` for color accuracy, sourcing, commercial use, or calibration. The bundled 221-color CSV is a versioned screen reference. For production-critical matching, prefer a color-managed photograph or measurement of the user's physical MARD card and bead batch.
+Read `references/palette-provenance.md` and `docs/PALETTE_IMPORT.md` for sourcing, calibration, and import. Public availability of a palette does not establish redistribution permission. Keep the user's CSV outside the repository; never commit it, a photograph, or private output folders.
 
 ## Construction handoff
 

@@ -5,6 +5,17 @@ __pycache__/
 .service-data/
 service-data/
 .env
+.env.*
+user-palettes/
+references/*.csv
+*.pem
+*.key
+input/
+private-inputs/
+*.jpg
+*.jpeg
+*.png
+*.webp
 *.zip
 .pytest_cache/
 .venv/

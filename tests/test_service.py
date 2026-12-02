@@ -11,6 +11,7 @@ import zipfile
 from pathlib import Path
 
 from PIL import Image, ImageDraw
+from palette_fixture import write_test_palette
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -41,6 +42,7 @@ def source_data_url() -> str:
 def main() -> int:
     with tempfile.TemporaryDirectory(prefix="goperler-service-") as temp_name:
         settings = Settings(
+            palette_path=str(write_test_palette(Path(temp_name) / "synthetic-test-palette.csv")),
             data_dir=Path(temp_name),
             bearer_token="test-token",
             synchronous=True,

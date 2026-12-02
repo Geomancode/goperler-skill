@@ -4,13 +4,13 @@
 
 它不是把整张照片均匀马赛克化。人物会优先保护身份、姿态、发型、服装和关键配件，并将五官重新设计为在有限网格上依然清晰、美观的动漫 Q 版像素结构。
 
-> MARD 是第三方品牌与色号体系。本项目与 MARD 无隶属或背书关系。内置 HEX 仅为屏幕近似值，实物请以实体色卡和实际批次为准。
+> MARD 是第三方品牌与色号体系。本项目与 MARD 无隶属或背书关系。本仓库不包含或自动下载色卡数据。请自行提供有权使用的 MARD 221 CSV；屏幕颜色与实物可能有差异。
 
 ## 主要能力
 
 - 52×52：默认不超过 20 色；明确要求时最多 30 色。
 - 78×78：明确要求时最多 40 色。
-- 使用MARD 221 色标准屏幕参考色表进行 CIEDE2000 色差匹配。
+- 使用用户自行导入的 MARD 221 色标准屏幕参考色表进行 CIEDE2000 色差匹配。
 - 支持透明主体、外部蒙版、自动去除伪棋盘格背景。
 - 人物采用信息分级：脸部与身份锚点优先，姿态和配件其次，低价值背景与纹理最后。
 - 白色衣物与白色主体区域会被保留为真实白豆，不会与透明背景混淆。
@@ -47,15 +47,14 @@
 │   ├── make_size_comparison.py     可选的双尺寸效果对比图
 │   └── remove_fake_checkerboard.py 伪棋盘格转真透明
 ├── references/
-│   ├── mard-221-screen-reference.csv
 │   ├── palette-provenance.md
 │   └── craft-photo-rendering.md
 ├── docs/                            GitHub 使用文档
-├── service/                         私有托管服务（REST + MCP）
+├── service/                         可选自托管服务（REST + MCP）
 ├── Dockerfile                       托管服务容器入口
 ├── examples/                        命令示例
 ├── tests/test_smoke.py              核心生成器端到端测试
-├── tests/test_service.py            私有服务与下载包测试
+├── tests/test_service.py            服务与下载包测试
 └── tests/test_api.py                REST/MCP 协议测试
 ```
 
@@ -77,10 +76,16 @@ python -m pip install -r requirements.txt
 
 详细步骤见 [docs/INSTALLATION.md](docs/INSTALLATION.md)。
 
+## 导入自己的色卡 / Bring your own palette
+
+必须先准备包含 **221 个唯一色号**的 UTF-8 CSV：必填列 `code,hex`，可选列 `name`。色号范围为 A1–A26、B1–B32、C1–C29、D1–D26、E1–E24、F1–F25、G1–G21、H1–H23、M1–M15。
+
+将以下命令中的 `USER_MARD_221.csv` 替换为你有权使用的本地 CSV 路径。不要把它上传到本仓库。详见[中文/英文导入说明](docs/PALETTE_IMPORT.md)。代码、核心提示及 Skill 开源；第三方色卡、个人照片和部署密钥不随项目发布。
+
 ## 快速使用
 
 ```powershell
-python scripts/make_bead_pattern.py input.png output-pattern `
+python scripts/make_bead_pattern.py --palette USER_MARD_221.csv input.png output-pattern `
   --grid-size 52 `
   --subject-mode cutout `
   --design-mode semantic `
@@ -91,7 +96,7 @@ python scripts/make_bead_pattern.py input.png output-pattern `
 经过 Q 版设计的透明人物母图：
 
 ```powershell
-python scripts/make_bead_pattern.py q-master.png output-52 `
+python scripts/make_bead_pattern.py --palette USER_MARD_221.csv q-master.png output-52 `
   --grid-size 52 `
   --subject-mode cutout `
   --design-mode portrait-cartoon `
@@ -106,9 +111,9 @@ python scripts/make_bead_pattern.py q-master.png output-52 `
 
 更多示例见 [examples/README.md](examples/README.md) 与 [docs/USAGE.md](docs/USAGE.md)。
 
-## 私有在线服务
+## 可选自托管服务
 
-仓库包含一个带鉴权的 REST + MCP 封装，用于让公开的轻量 Skill 调用私有生成核心。部署、密钥、留存策略和发布检查见 [docs/SERVICE.md](docs/SERVICE.md)。公开仓库不应复制 `service/`、`scripts/`、MARD 色表、核心提示或质量门禁。
+仓库包含带鉴权的 REST + MCP 服务。代码、提示与质量检查均可审阅和自托管；使用者自行配置 `BEAD_PALETTE_PATH`、API 密钥和存储。AI 调用计入使用者配置的提供商账户；安装 Skill 本身不会调用或扣费于作者账户。部署限制及说明见 [docs/SERVICE.md](docs/SERVICE.md)。
 
 ## 输出
 
@@ -136,6 +141,8 @@ python scripts/make_bead_pattern.py q-master.png output-52 `
 
 ```powershell
 python -m py_compile scripts/make_bead_pattern.py scripts/render_exact_effects.py scripts/make_finish_contact_sheet.py scripts/make_size_comparison.py scripts/remove_fake_checkerboard.py
+python -m pip install -r requirements-service.txt
+python tests/test_palette_import.py
 python tests/test_smoke.py
 python tests/test_service.py
 python tests/test_api.py
@@ -156,3 +163,6 @@ python tests/test_api.py
 ## English summary
 
 This Codex skill art-directs a photograph into a readable Q-style pixel character and exports a validated 52×52 or 78×78 fuse-bead construction pattern using a MARD 221 screen-reference palette. It prioritizes identity, pose, facial clarity, white-bead preservation, exact cell counts, and buildable outputs instead of applying uniform photo mosaic reduction.
+
+
+The original code, core prompts, and Skill are MIT-licensed. **No MARD RGB/HEX dataset is bundled or downloaded.** Supply your own authorized 221-entry CSV via `--palette`; the hosted service reads `BEAD_PALETTE_PATH`. See [palette import](docs/PALETTE_IMPORT.md). Deterministic generation runs locally; optional AI art direction uses your configured provider account and its charges. Photos, credentials, and deployment settings stay private.

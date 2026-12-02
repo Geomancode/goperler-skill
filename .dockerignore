@@ -12,4 +12,11 @@ examples
 *.jpg
 *.jpeg
 *.webp
+*.png
+.env
+.env.*
+*.pem
+*.key
+user-palettes
+references/*.csv
 

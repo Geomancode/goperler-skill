@@ -27,6 +27,10 @@ git clone https://github.com/Geomancode/mard-photo-to-bead-pattern-skill.git \
 python3 -m pip install -r ~/.codex/skills/make-52x52-bead-pattern/requirements.txt
 ```
 
+## Supply your palette
+
+No palette CSV is installed. Obtain an authorized MARD 221 screen-reference CSV and keep it outside this checkout. Pass its path with `--palette` on every conversion. Schema, code ranges and validation are documented in [PALETTE_IMPORT.md](PALETTE_IMPORT.md). Automated tests create fictional colors and do not require or reproduce a real palette.
+
 ## Verify
 
 ```powershell

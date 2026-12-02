@@ -86,6 +86,7 @@ def _validate_output(directory: Path, size: int, max_colors: int) -> dict:
 
 
 def run_pipeline(job_dir: Path, request: BeadJobRequest, settings: Settings) -> dict:
+    palette_path = settings.validate_palette()
     source_dir = job_dir / "source"
     input_data, mime = load_source(request.source_image_url, request.source_image_data_url, settings)
     source = save_validated_image(input_data, mime, source_dir / "input")
@@ -97,6 +98,7 @@ def run_pipeline(job_dir: Path, request: BeadJobRequest, settings: Settings) -> 
         output = job_dir / f"{size}x{size}"
         command = [
             sys.executable, str(GENERATOR), str(master), str(output),
+            "--palette", str(palette_path),
             "--grid-size", str(size), "--subject-mode", "cutout", "--design-mode", design_mode,
             "--max-colors", str(max_colors), "--require-white-beads",
             "--portrait-view", request.portrait_view,

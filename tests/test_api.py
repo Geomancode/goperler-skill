@@ -15,6 +15,7 @@ from pathlib import Path
 import httpx
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
+from palette_fixture import write_test_palette
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -46,6 +47,7 @@ def main() -> int:
                 "BEAD_API_TOKEN": "test-token",
                 "BEAD_ART_DIRECTOR": "deterministic",
                 "BEAD_DATA_DIR": temp_name,
+                "BEAD_PALETTE_PATH": str(write_test_palette(Path(temp_name) / "synthetic-test-palette.csv")),
                 "BEAD_PUBLIC_BASE_URL": base_url,
             }
         )

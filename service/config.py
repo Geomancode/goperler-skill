@@ -16,6 +16,7 @@ class Settings:
     allow_anonymous: bool = _bool("BEAD_ALLOW_ANONYMOUS")
     synchronous: bool = _bool("BEAD_SYNCHRONOUS")
     art_director: str = os.getenv("BEAD_ART_DIRECTOR", "openai").strip().lower()
+    palette_path: str = os.getenv("BEAD_PALETTE_PATH", "").strip()
     openai_model: str = os.getenv("BEAD_OPENAI_MODEL", "gpt-image-2").strip()
     public_base_url: str = os.getenv("BEAD_PUBLIC_BASE_URL", "http://localhost:8000").rstrip("/")
     max_source_bytes: int = int(os.getenv("BEAD_MAX_SOURCE_BYTES", str(15 * 1024 * 1024)))
@@ -39,6 +40,7 @@ class Settings:
     )
 
     def validate(self) -> None:
+        self.validate_palette()
         if not self.allow_anonymous and not self.bearer_token:
             raise RuntimeError("Set BEAD_API_TOKEN or explicitly enable BEAD_ALLOW_ANONYMOUS.")
         if self.art_director not in {"openai", "deterministic"}:
@@ -47,3 +49,12 @@ class Settings:
             raise RuntimeError("OPENAI_API_KEY is required for the OpenAI art director.")
         if not self.allowed_hosts:
             raise RuntimeError("BEAD_ALLOWED_HOSTS must contain at least one exact host or host:* pattern.")
+
+    def validate_palette(self) -> Path:
+        from scripts.make_bead_pattern import load_palette
+
+        if not self.palette_path:
+            raise RuntimeError("Set BEAD_PALETTE_PATH to your authorized MARD 221 CSV; no palette is bundled.")
+        path = Path(self.palette_path).expanduser().resolve()
+        load_palette(path)
+        return path

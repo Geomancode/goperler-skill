@@ -10,6 +10,7 @@ import tempfile
 from pathlib import Path
 
 from PIL import Image, ImageDraw
+from palette_fixture import write_test_palette
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def main() -> int:
     with tempfile.TemporaryDirectory(prefix="bead-skill-smoke-") as temp_name:
         temp = Path(temp_name)
+        palette = write_test_palette(temp / "synthetic-test-palette.csv")
         source = temp / "source.png"
         outputs: dict[int, Path] = {}
 
@@ -40,6 +42,7 @@ def main() -> int:
                 str(ROOT / "scripts" / "make_bead_pattern.py"),
                 str(source),
                 str(output),
+                "--palette", str(palette),
                 "--grid-size",
                 str(grid_size),
                 "--subject-mode",
@@ -175,6 +178,7 @@ def main() -> int:
                 str(ROOT / "scripts" / "make_bead_pattern.py"),
                 str(profile_source),
                 str(profile_output),
+                "--palette", str(palette),
                 "--grid-size",
                 "52",
                 "--subject-mode",
@@ -215,6 +219,7 @@ def main() -> int:
                 str(ROOT / "scripts" / "make_bead_pattern.py"),
                 str(back_source),
                 str(back_output),
+                "--palette", str(palette),
                 "--grid-size",
                 "52",
                 "--subject-mode",

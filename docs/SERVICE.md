@@ -1,6 +1,6 @@
-# Private generation service
+# Optional self-hosted generation service
 
-This optional service keeps the pattern engine and art-direction prompt private while exposing a small authenticated API and MCP endpoint. The public Skill contains usage guidance only; it does not contain this directory, the deterministic generator, palette data, prompts, or quality gates.
+The original engine, art-direction prompts, API and MCP service are open source. Each operator supplies their own authorized MARD 221 palette and AI credentials. This repository includes neither palette data nor access to the author's hosted service.
 
 ## What one successful job returns
 
@@ -9,6 +9,7 @@ For every requested size (52×52 and/or 78×78), the ZIP contains the constructi
 ## Environment
 
 ```text
+BEAD_PALETTE_PATH=/private/mard-221.csv  required user-supplied CSV; mounted read-only, not baked into the image
 OPENAI_API_KEY=...                 required in production; store as a managed secret
 BEAD_API_TOKEN=...                 required unless anonymous access is explicitly enabled
 BEAD_PUBLIC_BASE_URL=https://...   public service origin, without a trailing slash
@@ -26,6 +27,7 @@ Never commit either secret. Source images and art-directed masters are deleted i
 ```powershell
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements-service.txt
+$env:BEAD_PALETTE_PATH = "YOUR_PRIVATE_MARD_221.csv"
 $env:BEAD_API_TOKEN = "use-a-long-random-token"
 $env:OPENAI_API_KEY = "configured-outside-source-control"
 $env:BEAD_PUBLIC_BASE_URL = "http://localhost:8000"
@@ -33,6 +35,8 @@ $env:BEAD_PUBLIC_BASE_URL = "http://localhost:8000"
 ```
 
 Health check: `GET /v1/health`. MCP Streamable HTTP endpoint: `/mcp`. REST endpoints are `POST /v1/jobs`, `GET /v1/jobs/{id}`, `GET /v1/jobs/{id}/download`, and `DELETE /v1/jobs/{id}`. Except for the health and optional verification routes, send `Authorization: Bearer <token>`.
+
+Palette configuration is validated at startup and again before source download or a paid AI call. API clients cannot select arbitrary server file paths. Mount the CSV from private storage; it is excluded from Docker build context and Git. See [palette import](PALETTE_IMPORT.md).
 
 ## Container and Cloud Run
 

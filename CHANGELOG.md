@@ -1,5 +1,13 @@
 # Changelog
 
+## Open-source preparation — 2026-12-02
+
+- Removed bundled 221/291 color datasets; requires a user-authorized MARD 221 CSV.
+- Added strict CSV import validation, synthetic-only fixtures, and bilingual import instructions.
+- Optional service validates BEAD_PALETTE_PATH before downloading photos or invoking AI.
+- Original core code and prompts are available under MIT; private data and credentials are excluded.
+
+
 ## 1.8.0 - 2026-09-02
 
 - Added an authenticated private REST and Streamable HTTP MCP service.

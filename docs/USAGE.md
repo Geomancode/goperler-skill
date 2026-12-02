@@ -2,6 +2,8 @@
 
 ## Recommended workflow
 
+Before starting, supply and validate your own authorized MARD 221 CSV; see [palette import](PALETTE_IMPORT.md). Replace `USER_MARD_221.csv` in all commands with its local path. No CSV means no final MARD conversion and no paid AI prepass.
+
 1. Inspect the source and identify 2–5 recognition anchors.
 2. Isolate only the requested subject.
 3. For people, create an attractive transparent anime-Q master before palette conversion.
@@ -27,6 +29,7 @@ When both supported sizes are requested, repeat deterministic generation once fo
 
 | Argument | Meaning |
 |---|---|
+| `--palette PATH` | Required user-supplied MARD 221 CSV; no bundled fallback. |
 | `--grid-size 52|78` | Exact board size. |
 | `--max-colors N` | Requested color ceiling; maximum 40. |
 | `--exact-colors` | Require the final palette to use exactly the requested number. |
@@ -47,7 +50,7 @@ Run `python scripts/make_bead_pattern.py --help` for the full interface.
 ### 52×52, default compact pattern
 
 ```powershell
-python scripts/make_bead_pattern.py source.png output-52 `
+python scripts/make_bead_pattern.py --palette USER_MARD_221.csv source.png output-52 `
   --grid-size 52 --subject-mode cutout --design-mode semantic `
   --max-colors 20 --require-white-beads
 ```
@@ -55,7 +58,7 @@ python scripts/make_bead_pattern.py source.png output-52 `
 ### 52×52, detailed portrait
 
 ```powershell
-python scripts/make_bead_pattern.py q-master.png output-52-portrait `
+python scripts/make_bead_pattern.py --palette USER_MARD_221.csv q-master.png output-52-portrait `
   --grid-size 52 --subject-mode cutout --design-mode portrait-cartoon `
   --portrait-view front `
   --face-box X,Y,W,H --focus-box X,Y,W,H --focus-weight 8 `
@@ -65,7 +68,7 @@ python scripts/make_bead_pattern.py q-master.png output-52-portrait `
 ### 78×78, detailed portrait
 
 ```powershell
-python scripts/make_bead_pattern.py q-master.png output-78-portrait `
+python scripts/make_bead_pattern.py --palette USER_MARD_221.csv q-master.png output-78-portrait `
   --grid-size 78 --subject-mode cutout --design-mode portrait-cartoon `
   --portrait-view front `
   --face-box X,Y,W,H --focus-box X,Y,W,H --focus-weight 8 `

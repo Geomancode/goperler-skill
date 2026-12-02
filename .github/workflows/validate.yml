@@ -12,6 +12,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: python -m pip install -r requirements.txt
+      - run: python -m pip install -r requirements-service.txt
       - run: python -m py_compile scripts/make_bead_pattern.py scripts/make_size_comparison.py scripts/remove_fake_checkerboard.py
       - run: python tests/test_smoke.py
+      - run: python tests/test_palette_import.py
+      - run: python tests/test_standard_palette.py
+      - run: python tests/test_mirror_anchors.py
+      - run: python tests/test_service.py
+      - run: python tests/test_api.py
