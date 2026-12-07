@@ -13,7 +13,7 @@
 
 ```powershell
 $skillRoot = Join-Path $env:USERPROFILE '.codex\skills\make-52x52-bead-pattern'
-git clone https://github.com/Geomancode/mard-photo-to-bead-pattern-skill.git $skillRoot
+git clone https://github.com/Geomancode/goperler-skill.git $skillRoot
 python -m pip install -r (Join-Path $skillRoot 'requirements.txt')
 ```
 
@@ -22,7 +22,7 @@ Restart or refresh Codex so that `SKILL.md` is rediscovered.
 ### macOS or Linux
 
 ```bash
-git clone https://github.com/Geomancode/mard-photo-to-bead-pattern-skill.git \
+git clone https://github.com/Geomancode/goperler-skill.git \
   ~/.codex/skills/make-52x52-bead-pattern
 python3 -m pip install -r ~/.codex/skills/make-52x52-bead-pattern/requirements.txt
 ```

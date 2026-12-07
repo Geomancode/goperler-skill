@@ -1,4 +1,4 @@
-# MARD Photo-to-Bead Pattern Skill
+# GoPerler — Photo-to-Bead Pattern Skill
 
 一个面向 Codex 的照片转拼豆 Skill：先进行主体提取与像素级艺术设计，再生成可直接施工的 **52×52** 或 **78×78** MARD 拼豆图纸。
 
@@ -63,8 +63,8 @@
 需要 Python 3.10+。
 
 ```powershell
-git clone https://github.com/Geomancode/mard-photo-to-bead-pattern-skill.git
-cd mard-photo-to-bead-pattern-skill
+git clone https://github.com/Geomancode/goperler-skill.git
+cd goperler-skill
 python -m pip install -r requirements.txt
 ```
 
